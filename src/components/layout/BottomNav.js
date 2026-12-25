@@ -14,6 +14,9 @@ const navItems = [
 export default function BottomNav() {
   const pathname = usePathname()
 
+  // Sembunyikan BottomNav di halaman watch
+  if (pathname.startsWith("/watch")) return null
+
   return (
     <nav className="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md">
       <div className="glass rounded-full px-2 py-2 flex items-center justify-around shadow-2xl">
