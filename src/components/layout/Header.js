@@ -12,10 +12,6 @@ export default function Header() {
             </span>
           </span>
         </Link>
-
-        <span className="text-[10px] font-medium text-muted px-2 py-1 rounded-full border border-line">
-          Beta
-        </span>
       </div>
     </header>
   )
