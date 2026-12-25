@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { LogOut } from "lucide-react"
+import { LogOut, User } from "lucide-react"
 import VipCard from "@/components/profile/VipCard"
 import CoinCard from "@/components/profile/CoinCard"
 import TransactionModal from "@/components/profile/TransactionModal"
@@ -59,8 +59,8 @@ export default function ProfilPage() {
   return (
     <div className="px-4 pt-6 space-y-4 max-w-md mx-auto">
       <div className="rounded-2xl p-4 bg-surface border border-line flex items-center gap-3">
-        <div className="w-14 h-14 rounded-full accent-gradient flex items-center justify-center text-xl font-extrabold text-white">
-          {user?.email ? user.email.charAt(0).toUpperCase() : "D"}
+        <div className="w-14 h-14 rounded-2xl bg-surface-2 border border-line flex items-center justify-center">
+          <User size={26} className="text-gold" />
         </div>
 
         <div className="flex-1 min-w-0">
