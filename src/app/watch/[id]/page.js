@@ -164,7 +164,7 @@ export default function WatchPage({ params }) {
         loading={loadingUnlock}
       />
 
-      <CommentSection comments={[]} />
+      <CommentSection dramaId={drama.id} />
     </div>
   )
 }
