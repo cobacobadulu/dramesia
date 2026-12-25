@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Heart, MessageCircle, Share2, Volume2, VolumeX } from "lucide-react"
+import { Heart, MessageCircle, Share2, Volume2, VolumeX, Play, Pause } from "lucide-react"
 
 export default function VideoPlayer({
   src,
@@ -18,6 +18,7 @@ export default function VideoPlayer({
   const hideTimer = useRef(null)
   const [muted, setMuted] = useState(false)
   const [uiVisible, setUiVisible] = useState(true)
+  const [paused, setPaused] = useState(false)
 
   const scheduleHide = () => {
     if (hideTimer.current) clearTimeout(hideTimer.current)
@@ -35,7 +36,24 @@ export default function VideoPlayer({
 
   const revealUi = () => {
     setUiVisible(true)
-    scheduleHide()
+    if (!paused) scheduleHide()
+  }
+
+  const handleTapVideo = () => {
+    const video = videoRef.current
+    if (!video) return
+
+    if (video.paused) {
+      video.play()
+      setPaused(false)
+      setUiVisible(true)
+      scheduleHide()
+    } else {
+      video.pause()
+      setPaused(true)
+      setUiVisible(true)
+      if (hideTimer.current) clearTimeout(hideTimer.current)
+    }
   }
 
   const toggleMute = () => {
@@ -46,9 +64,8 @@ export default function VideoPlayer({
 
   return (
     <div
-      onClick={revealUi}
-      onTouchStart={revealUi}
-      className="relative w-full h-full bg-black rounded-2xl overflow-hidden"
+      onClick={handleTapVideo}
+      className="relative w-full h-full bg-black overflow-hidden"
     >
       {src ? (
         <video
@@ -58,6 +75,8 @@ export default function VideoPlayer({
           autoPlay
           playsInline
           loop
+          onPlay={() => setPaused(false)}
+          onPause={() => setPaused(true)}
         />
       ) : (
         <div className="w-full h-full flex items-center justify-center text-muted text-sm">
@@ -65,9 +84,17 @@ export default function VideoPlayer({
         </div>
       )}
 
+      {paused && (
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="w-16 h-16 rounded-full glass flex items-center justify-center">
+            <Play size={26} className="text-white ml-0.5" />
+          </div>
+        </div>
+      )}
+
       <div
         className={`absolute inset-0 transition-opacity duration-500 ${
-          uiVisible ? "opacity-100" : "opacity-0 pointer-events-none"
+          uiVisible || paused ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
         <div className="absolute inset-x-0 bottom-0 p-4 pb-16 bg-gradient-to-t from-black/90 via-black/40 to-transparent">
