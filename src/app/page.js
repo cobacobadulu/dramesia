@@ -5,25 +5,25 @@ const dummyDramas = [
   {
     id: "pewaris-raja-naga",
     title: "Pewaris Tersembunyi Raja Naga",
-    poster: "",
+    poster: "https://picsum.photos/seed/drama1/300/400",
     provider: "DramaBox",
   },
   {
     id: "ksatria",
     title: "Kisah Asmara Sang Ksatria",
-    poster: "",
+    poster: "https://picsum.photos/seed/drama2/300/400",
     provider: "ReelShort",
   },
   {
     id: "konglomerat",
     title: "Modal Suara, Taklukkan Konglomerat",
-    poster: "",
+    poster: "https://picsum.photos/seed/drama3/300/400",
     provider: "DramaBox",
   },
   {
     id: "game-cinta-pewaris",
     title: "Game Cinta Para Pewaris",
-    poster: "",
+    poster: "https://picsum.photos/seed/drama4/300/400",
     provider: "ReelShort",
   },
 ]
