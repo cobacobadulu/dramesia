@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import VideoPlayer from "@/components/player/VideoPlayer"
 import EpisodeGrid from "@/components/player/EpisodeGrid"
@@ -9,28 +9,47 @@ import UnlockModal from "@/components/player/UnlockModal"
 import { apiPost } from "@/lib/api"
 
 const FREE_LIMIT = 20
-const TOTAL_EPISODES = 50
-
-const dummyEpisodes = Array.from({ length: TOTAL_EPISODES }, (_, i) => ({
-  number: i + 1,
-  id: `ep-${i + 1}`,
-  locked: i >= FREE_LIMIT,
-}))
 
 export default function WatchPage({ params }) {
   const router = useRouter()
-  const [currentEpisode, setCurrentEpisode] = useState(1)
+  const [drama, setDrama] = useState(null)
+  const [episodes, setEpisodes] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [currentEpisode, setCurrentEpisode] = useState(null)
   const [showEpisodes, setShowEpisodes] = useState(false)
   const [unlockedIds, setUnlockedIds] = useState([])
   const [loadingUnlock, setLoadingUnlock] = useState(false)
   const [message, setMessage] = useState("")
   const [pendingLockedEpisode, setPendingLockedEpisode] = useState(null)
 
-  const isUnlocked = (ep) => !ep.locked || unlockedIds.includes(ep.id)
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await fetch(`/api/episode?dramaId=${encodeURIComponent(params.id)}`)
+        const data = await res.json()
+        if (data.success) {
+          setDrama(data.drama)
+          setEpisodes(data.data || [])
+          if (data.data?.length > 0) {
+            setCurrentEpisode(data.data[0])
+          }
+        } else {
+          setMessage(data.message || "Drama tidak ditemukan.")
+        }
+      } catch {
+        setMessage("Gagal memuat drama.")
+      } finally {
+        setLoading(false)
+      }
+    }
+    load()
+  }, [params.id])
+
+  const isUnlocked = (ep) => ep.isFree || unlockedIds.includes(ep.id)
 
   const handleSelectEpisode = (ep) => {
     if (isUnlocked(ep)) {
-      setCurrentEpisode(ep.number)
+      setCurrentEpisode(ep)
       setShowEpisodes(false)
       return
     }
@@ -48,7 +67,7 @@ export default function WatchPage({ params }) {
       })
       if (res.success) {
         setUnlockedIds((prev) => [...prev, pendingLockedEpisode.id])
-        setCurrentEpisode(pendingLockedEpisode.number)
+        setCurrentEpisode(pendingLockedEpisode)
         setPendingLockedEpisode(null)
       } else {
         setMessage(res.message || "Gagal membuka episode.")
@@ -64,17 +83,35 @@ export default function WatchPage({ params }) {
 
   const handlePlayLastUnlocked = () => {
     if (!pendingLockedEpisode) return
-    setCurrentEpisode(Math.max(1, pendingLockedEpisode.number - 1))
+    const targetNumber = Math.max(1, pendingLockedEpisode.number - 1)
+    const found = episodes.find((e) => e.number === targetNumber)
+    if (found) setCurrentEpisode(found)
     setPendingLockedEpisode(null)
+  }
+
+  if (loading) {
+    return (
+      <div className="px-4 pt-10 text-xs text-muted max-w-md mx-auto">
+        Memuat drama...
+      </div>
+    )
+  }
+
+  if (!drama) {
+    return (
+      <div className="px-4 pt-10 text-xs text-muted max-w-md mx-auto">
+        {message || "Drama tidak ditemukan."}
+      </div>
+    )
   }
 
   return (
     <div className="max-w-md mx-auto">
       <VideoPlayer
-        src=""
-        title="Pewaris Tersembunyi Raja Naga"
-        provider="DramaBox"
-        description="Kisah pewaris rahasia yang bangkit menaklukkan kerajaan."
+        src={currentEpisode?.videoUrl || ""}
+        title={drama.title}
+        provider={drama.provider}
+        description={drama.description}
         onLike={() => {}}
         onComment={() => {}}
         onShare={() => {}}
@@ -84,7 +121,7 @@ export default function WatchPage({ params }) {
         <div>
           <p className="text-xs text-muted">Episode</p>
           <p className="text-sm font-bold">
-            Ep {currentEpisode} / {TOTAL_EPISODES}
+            Ep {currentEpisode?.number || 1} / {episodes.length}
           </p>
         </div>
         <button
@@ -101,11 +138,11 @@ export default function WatchPage({ params }) {
 
       {showEpisodes && (
         <EpisodeGrid
-          episodes={dummyEpisodes.map((ep) => ({
+          episodes={episodes.map((ep) => ({
             ...ep,
             locked: !isUnlocked(ep),
           }))}
-          currentEpisode={currentEpisode}
+          currentEpisode={currentEpisode?.number || 1}
           onSelect={handleSelectEpisode}
           loading={loadingUnlock}
           freeLimit={FREE_LIMIT}
@@ -115,7 +152,7 @@ export default function WatchPage({ params }) {
       <UnlockModal
         isOpen={!!pendingLockedEpisode}
         episodeNumber={pendingLockedEpisode?.number}
-        totalEpisodes={TOTAL_EPISODES}
+        totalEpisodes={episodes.length}
         freeLimit={FREE_LIMIT}
         onClose={() => setPendingLockedEpisode(null)}
         onUpgradeVip={() => {
