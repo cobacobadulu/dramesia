@@ -99,7 +99,7 @@ export default function ProfilPage() {
         )}
       </div>
 
-      <VipCard isVip={false} onUpgrade={openVip} />
+      <VipCard isVip={false} isLoggedIn={!!user} onUpgrade={openVip} />
       <CoinCard balance={coinBalance} onBuy={openCoin} />
 
       <div className="rounded-2xl p-4 bg-surface border border-line">
