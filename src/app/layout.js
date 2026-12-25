@@ -1,4 +1,7 @@
 import "./globals.css"
+import SmoothScroll from "@/components/layout/SmoothScroll"
+import Header from "@/components/layout/Header"
+import BottomNav from "@/components/layout/BottomNav"
 
 export const metadata = {
   title: "Dramesia — Drama Pendek, Mini Series & Short",
@@ -9,9 +12,13 @@ export default function RootLayout({ children }) {
   return (
     <html lang="id">
       <body>
-        <main className="min-h-screen pb-24">
-          {children}
-        </main>
+        <SmoothScroll>
+          <Header />
+          <main className="min-h-screen pb-28">
+            {children}
+          </main>
+          <BottomNav />
+        </SmoothScroll>
       </body>
     </html>
   )
