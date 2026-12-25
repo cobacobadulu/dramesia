@@ -1,17 +1,75 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Send } from "lucide-react"
+import { createClient } from "@/lib/supabase/client"
+import { getUser } from "@/lib/auth"
 
-export default function CommentSection({ comments = [] }) {
+export default function CommentSection({ dramaId }) {
+  const [comments, setComments] = useState([])
   const [text, setText] = useState("")
+  const [loading, setLoading] = useState(false)
 
-  const handleSubmit = (e) => {
+  useEffect(() => {
+    if (!dramaId) return
+    const load = async () => {
+      const supabase = createClient()
+      const { data } = await supabase
+        .from("comments")
+        .select("id, content, created_at, profiles(full_name)")
+        .eq("drama_id", dramaId)
+        .order("created_at", { ascending: false })
+
+      if (data) {
+        setComments(
+          data.map((c) => ({
+            id: c.id,
+            user: c.profiles?.full_name || "Pengguna",
+            text: c.content,
+          }))
+        )
+      }
+    }
+    load()
+  }, [dramaId])
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    if (!text.trim()) return
-    // nanti dihubungkan ke Supabase / API komentar
-    console.log("Kirim komentar:", text)
-    setText("")
+    if (!text.trim() || !dramaId) return
+
+    setLoading(true)
+    try {
+      const user = await getUser()
+      if (!user) {
+        alert("Kamu harus login dulu untuk berkomentar.")
+        return
+      }
+
+      const supabase = createClient()
+      const { data, error } = await supabase
+        .from("comments")
+        .insert({
+          user_id: user.id,
+          drama_id: dramaId,
+          content: text.trim(),
+        })
+        .select("id, content, created_at, profiles(full_name)")
+        .single()
+
+      if (!error && data) {
+        setComments((prev) => [
+          {
+            id: data.id,
+            user: data.profiles?.full_name || user.user_metadata?.full_name || "Pengguna",
+            text: data.content,
+          },
+          ...prev,
+        ])
+        setText("")
+      }
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -30,7 +88,8 @@ export default function CommentSection({ comments = [] }) {
         />
         <button
           type="submit"
-          className="w-9 h-9 rounded-xl accent-gradient flex items-center justify-center text-white"
+          disabled={loading}
+          className="w-9 h-9 rounded-xl accent-gradient flex items-center justify-center text-white disabled:opacity-60"
         >
           <Send size={15} />
         </button>
