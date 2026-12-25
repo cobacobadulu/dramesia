@@ -108,7 +108,7 @@ export default function WatchPage({ params }) {
   }
 
   return (
-    <div className="max-w-md mx-auto pb-6">
+    <div className="max-w-md mx-auto h-[calc(100vh-64px)] overflow-hidden">
       <div className="relative">
         <button
           onClick={() => router.back()}
@@ -122,25 +122,12 @@ export default function WatchPage({ params }) {
           title={drama.title}
           provider={drama.provider}
           description={drama.description}
+          episodeLabel={`Ep ${currentEpisode?.number || 1} / ${episodes.length}`}
+          onOpenEpisodes={() => setShowEpisodes(true)}
           onLike={() => {}}
           onComment={() => setShowComments(true)}
           onShare={() => {}}
         />
-      </div>
-
-      <div className="px-4 py-4 flex items-center justify-between border-b border-line">
-        <div>
-          <p className="text-xs text-muted">Episode</p>
-          <p className="text-sm font-bold">
-            Ep {currentEpisode?.number || 1} / {episodes.length}
-          </p>
-        </div>
-        <button
-          onClick={() => setShowEpisodes(true)}
-          className="px-4 py-2 rounded-xl text-xs font-bold text-white accent-gradient"
-        >
-          Daftar Episode
-        </button>
       </div>
 
       {message && (
