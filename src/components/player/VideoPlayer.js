@@ -48,7 +48,7 @@ export default function VideoPlayer({
     <div
       onClick={revealUi}
       onTouchStart={revealUi}
-      className="relative w-full h-[85vh] bg-black rounded-2xl overflow-hidden"
+      className="relative w-full h-full bg-black rounded-2xl overflow-hidden"
     >
       {src ? (
         <video
