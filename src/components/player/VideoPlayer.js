@@ -11,6 +11,8 @@ export default function VideoPlayer({
   onLike,
   onComment,
   onShare,
+  episodeLabel,
+  onOpenEpisodes,
 }) {
   const videoRef = useRef(null)
   const hideTimer = useRef(null)
@@ -46,7 +48,7 @@ export default function VideoPlayer({
     <div
       onClick={revealUi}
       onTouchStart={revealUi}
-      className="relative w-full h-[80vh] bg-black rounded-2xl overflow-hidden"
+      className="relative w-full h-[85vh] bg-black rounded-2xl overflow-hidden"
     >
       {src ? (
         <video
@@ -82,7 +84,25 @@ export default function VideoPlayer({
           )}
         </div>
 
-        <div className="absolute right-3 bottom-28 flex flex-col items-center gap-4">
+        {episodeLabel && (
+          <div
+            className="absolute inset-x-3 bottom-3 flex items-center justify-between rounded-2xl glass px-3 py-2"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div>
+              <p className="text-[10px] text-muted">Episode</p>
+              <p className="text-xs font-bold">{episodeLabel}</p>
+            </div>
+            <button
+              onClick={onOpenEpisodes}
+              className="px-3 py-1.5 rounded-xl text-[10px] font-bold text-white accent-gradient"
+            >
+              Daftar Episode
+            </button>
+          </div>
+        )}
+
+        <div className="absolute right-3 bottom-24 flex flex-col items-center gap-4">
           <button
             onClick={(e) => {
               e.stopPropagation()
