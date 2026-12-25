@@ -1,1 +1,88 @@
+"use client"
 
+import { useRef, useState } from "react"
+import { Heart, MessageCircle, Share2, Volume2, VolumeX, Settings2 } from "lucide-react"
+
+export default function VideoPlayer({
+  src,
+  title,
+  provider,
+  description,
+  onLike,
+  onComment,
+  onShare,
+}) {
+  const videoRef = useRef(null)
+  const [muted, setMuted] = useState(false)
+
+  const toggleMute = () => {
+    if (!videoRef.current) return
+    videoRef.current.muted = !muted
+    setMuted(!muted)
+  }
+
+  return (
+    <div className="relative w-full h-[80vh] bg-black rounded-2xl overflow-hidden">
+      {src ? (
+        <video
+          ref={videoRef}
+          src={src}
+          className="w-full h-full object-cover"
+          autoPlay
+          playsInline
+          loop
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center text-muted text-sm">
+          Video belum tersedia
+        </div>
+      )}
+
+      <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 via-black/40 to-transparent">
+        {provider && (
+          <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-gold/20 text-gold mb-2">
+            {provider}
+          </span>
+        )}
+        <h2 className="text-base font-bold leading-snug">
+          {title}
+        </h2>
+        {description && (
+          <p className="text-xs text-muted mt-1 line-clamp-2">
+            {description}
+          </p>
+        )}
+      </div>
+
+      <div className="absolute right-3 bottom-28 flex flex-col items-center gap-4">
+        <button onClick={onLike} className="flex flex-col items-center gap-1">
+          <span className="w-10 h-10 rounded-full glass flex items-center justify-center">
+            <Heart size={18} />
+          </span>
+          <span className="text-[10px]">Suka</span>
+        </button>
+
+        <button onClick={onComment} className="flex flex-col items-center gap-1">
+          <span className="w-10 h-10 rounded-full glass flex items-center justify-center">
+            <MessageCircle size={18} />
+          </span>
+          <span className="text-[10px]">Komentar</span>
+        </button>
+
+        <button onClick={onShare} className="flex flex-col items-center gap-1">
+          <span className="w-10 h-10 rounded-full glass flex items-center justify-center">
+            <Share2 size={18} />
+          </span>
+          <span className="text-[10px]">Bagikan</span>
+        </button>
+
+        <button onClick={toggleMute} className="flex flex-col items-center gap-1">
+          <span className="w-10 h-10 rounded-full glass flex items-center justify-center">
+            {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+          </span>
+          <span className="text-[10px]">Suara</span>
+        </button>
+      </div>
+    </div>
+  )
+}
