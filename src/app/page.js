@@ -3,25 +3,25 @@ import DramaSlider from "@/components/drama/DramaSlider"
 
 const dummyDramas = [
   {
-    id: "demo-1",
+    id: "pewaris-raja-naga",
     title: "Pewaris Tersembunyi Raja Naga",
     poster: "",
     provider: "DramaBox",
   },
   {
-    id: "demo-2",
+    id: "ksatria",
     title: "Kisah Asmara Sang Ksatria",
     poster: "",
     provider: "ReelShort",
   },
   {
-    id: "demo-3",
+    id: "konglomerat",
     title: "Modal Suara, Taklukkan Konglomerat",
     poster: "",
     provider: "DramaBox",
   },
   {
-    id: "demo-4",
+    id: "game-cinta-pewaris",
     title: "Game Cinta Para Pewaris",
     poster: "",
     provider: "ReelShort",
