@@ -1,34 +1,28 @@
+"use client"
+
+import { useEffect, useState } from "react"
 import AnimatedTitle from "@/components/drama/AnimatedTitle"
 import DramaSlider from "@/components/drama/DramaSlider"
-
-const dummyDramas = [
-  {
-    id: "pewaris-raja-naga",
-    title: "Pewaris Tersembunyi Raja Naga",
-    poster: "https://picsum.photos/seed/drama1/300/400",
-    provider: "DramaBox",
-  },
-  {
-    id: "ksatria",
-    title: "Kisah Asmara Sang Ksatria",
-    poster: "https://picsum.photos/seed/drama2/300/400",
-    provider: "ReelShort",
-  },
-  {
-    id: "konglomerat",
-    title: "Modal Suara, Taklukkan Konglomerat",
-    poster: "https://picsum.photos/seed/drama3/300/400",
-    provider: "DramaBox",
-  },
-  {
-    id: "game-cinta-pewaris",
-    title: "Game Cinta Para Pewaris",
-    poster: "https://picsum.photos/seed/drama4/300/400",
-    provider: "ReelShort",
-  },
-]
+import { fetchDramas } from "@/lib/api"
 
 export default function Home() {
+  const [dramas, setDramas] = useState([])
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await fetchDramas()
+        setDramas(res.data || [])
+      } catch {
+        setDramas([])
+      } finally {
+        setLoading(false)
+      }
+    }
+    load()
+  }, [])
+
   return (
     <div className="px-4 pt-6">
       <AnimatedTitle
@@ -40,9 +34,16 @@ export default function Home() {
         Mini series & short drama pilihan, langsung dari HP kamu.
       </p>
 
-      <DramaSlider title="Untukmu" dramas={dummyDramas} />
-      <DramaSlider title="Romansa" dramas={dummyDramas} />
-      <DramaSlider title="CEO" dramas={dummyDramas} />
+      {loading ? (
+        <p className="text-xs text-muted mt-6">Memuat drama...</p>
+      ) : dramas.length === 0 ? (
+        <p className="text-xs text-muted mt-6">Belum ada drama.</p>
+      ) : (
+        <>
+          <DramaSlider title="Untukmu" dramas={dramas} />
+          <DramaSlider title="Terbaru" dramas={[...dramas].reverse()} />
+        </>
+      )}
     </div>
   )
 }
