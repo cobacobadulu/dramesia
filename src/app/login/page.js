@@ -151,7 +151,7 @@ export default function LoginPage() {
         ) : (
           <form onSubmit={handleDaftar} className="space-y-3">
             <div className="rounded-xl border border-gold/30 bg-gold/5 px-3 py-2 text-[11px] text-gold">
-              Promo Spesial: Daftar sekarang langsung dapat 100 Koin gratis!
+              Promo Spesial: Daftar sekarang langsung dapat 50 Koin gratis!
             </div>
             <input
               type="text"
