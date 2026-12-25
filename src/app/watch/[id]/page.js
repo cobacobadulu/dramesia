@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import { ChevronLeft } from "lucide-react"
 import VideoPlayer from "@/components/player/VideoPlayer"
 import EpisodeModal from "@/components/player/EpisodeModal"
 import CommentSection from "@/components/player/CommentSection"
@@ -106,16 +107,25 @@ export default function WatchPage({ params }) {
   }
 
   return (
-    <div className="max-w-md mx-auto pb-32">
-      <VideoPlayer
-        src={currentEpisode?.videoUrl || ""}
-        title={drama.title}
-        provider={drama.provider}
-        description={drama.description}
-        onLike={() => {}}
-        onComment={() => {}}
-        onShare={() => {}}
-      />
+    <div className="max-w-md mx-auto pb-8">
+      <div className="relative">
+        <button
+          onClick={() => router.back()}
+          className="absolute top-3 left-3 z-30 w-9 h-9 rounded-full glass flex items-center justify-center"
+        >
+          <ChevronLeft size={18} />
+        </button>
+
+        <VideoPlayer
+          src={currentEpisode?.videoUrl || ""}
+          title={drama.title}
+          provider={drama.provider}
+          description={drama.description}
+          onLike={() => {}}
+          onComment={() => {}}
+          onShare={() => {}}
+        />
+      </div>
 
       <div className="px-4 py-4 flex items-center justify-between border-b border-line">
         <div>
