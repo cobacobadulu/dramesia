@@ -74,9 +74,7 @@ export default function VideoPlayer({
               {provider}
             </span>
           )}
-          <h2 className="text-base font-bold leading-snug">
-            {title}
-          </h2>
+          <h2 className="text-base font-bold leading-snug">{title}</h2>
           {description && (
             <p className="text-xs text-muted mt-1 line-clamp-2">
               {description}
@@ -85,28 +83,52 @@ export default function VideoPlayer({
         </div>
 
         <div className="absolute right-3 bottom-28 flex flex-col items-center gap-4">
-          <button onClick={onLike} className="flex flex-col items-center gap-1">
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              onLike?.()
+            }}
+            className="flex flex-col items-center gap-1"
+          >
             <span className="w-10 h-10 rounded-full glass flex items-center justify-center">
               <Heart size={18} />
             </span>
             <span className="text-[10px]">Suka</span>
           </button>
 
-          <button onClick={onComment} className="flex flex-col items-center gap-1">
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              onComment?.()
+            }}
+            className="flex flex-col items-center gap-1"
+          >
             <span className="w-10 h-10 rounded-full glass flex items-center justify-center">
               <MessageCircle size={18} />
             </span>
             <span className="text-[10px]">Komentar</span>
           </button>
 
-          <button onClick={onShare} className="flex flex-col items-center gap-1">
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              onShare?.()
+            }}
+            className="flex flex-col items-center gap-1"
+          >
             <span className="w-10 h-10 rounded-full glass flex items-center justify-center">
               <Share2 size={18} />
             </span>
             <span className="text-[10px]">Bagikan</span>
           </button>
 
-          <button onClick={toggleMute} className="flex flex-col items-center gap-1">
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              toggleMute()
+            }}
+            className="flex flex-col items-center gap-1"
+          >
             <span className="w-10 h-10 rounded-full glass flex items-center justify-center">
               {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </span>
