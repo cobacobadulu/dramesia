@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import VideoPlayer from "@/components/player/VideoPlayer"
-import EpisodeGrid from "@/components/player/EpisodeGrid"
+import EpisodeModal from "@/components/player/EpisodeModal"
 import CommentSection from "@/components/player/CommentSection"
 import UnlockModal from "@/components/player/UnlockModal"
 import { apiPost } from "@/lib/api"
@@ -106,7 +106,7 @@ export default function WatchPage({ params }) {
   }
 
   return (
-  <div className="max-w-md mx-auto pb-32">
+    <div className="max-w-md mx-auto pb-32">
       <VideoPlayer
         src={currentEpisode?.videoUrl || ""}
         title={drama.title}
@@ -125,7 +125,7 @@ export default function WatchPage({ params }) {
           </p>
         </div>
         <button
-          onClick={() => setShowEpisodes(!showEpisodes)}
+          onClick={() => setShowEpisodes(true)}
           className="px-4 py-2 rounded-xl text-xs font-bold text-white accent-gradient"
         >
           Daftar Episode
@@ -136,18 +136,18 @@ export default function WatchPage({ params }) {
         <p className="px-4 py-2 text-xs text-red-400">{message}</p>
       )}
 
-      {showEpisodes && (
-        <EpisodeGrid
-          episodes={episodes.map((ep) => ({
-            ...ep,
-            locked: !isUnlocked(ep),
-          }))}
-          currentEpisode={currentEpisode?.number || 1}
-          onSelect={handleSelectEpisode}
-          loading={loadingUnlock}
-          freeLimit={FREE_LIMIT}
-        />
-      )}
+      <EpisodeModal
+        isOpen={showEpisodes}
+        onClose={() => setShowEpisodes(false)}
+        episodes={episodes.map((ep) => ({
+          ...ep,
+          locked: !isUnlocked(ep),
+        }))}
+        currentEpisode={currentEpisode?.number || 1}
+        onSelect={handleSelectEpisode}
+        loading={loadingUnlock}
+        freeLimit={FREE_LIMIT}
+      />
 
       <UnlockModal
         isOpen={!!pendingLockedEpisode}
