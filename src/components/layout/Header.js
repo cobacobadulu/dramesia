@@ -7,9 +7,7 @@ export default function Header() {
         <Link href="/" className="flex items-center gap-2">
           <span className="text-lg font-extrabold tracking-tight">
             Drama
-            <span className="accent-gradient bg-clip-text text-transparent">
-              sia
-            </span>
+            <span className="text-[#7c3aed]">sia</span>
           </span>
         </Link>
       </div>
