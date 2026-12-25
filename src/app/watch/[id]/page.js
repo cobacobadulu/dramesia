@@ -106,7 +106,7 @@ export default function WatchPage({ params }) {
   }
 
   return (
-    <div className="max-w-md mx-auto">
+  <div className="max-w-md mx-auto pb-32">
       <VideoPlayer
         src={currentEpisode?.videoUrl || ""}
         title={drama.title}
