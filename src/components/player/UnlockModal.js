@@ -17,12 +17,12 @@ export default function UnlockModal({
 
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
       onClick={onClose}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md rounded-t-3xl bg-surface border-t border-line p-5 pb-8"
+        className="w-full max-w-sm rounded-3xl bg-surface border border-line p-5"
       >
         <div className="flex items-center gap-3 mb-4">
           <div className="w-11 h-11 rounded-full bg-surface-2 border border-line flex items-center justify-center">
