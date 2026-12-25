@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 import VideoPlayer from "@/components/player/VideoPlayer"
 import EpisodeModal from "@/components/player/EpisodeModal"
-import CommentSection from "@/components/player/CommentSection"
+import CommentModal from "@/components/player/CommentModal"
 import UnlockModal from "@/components/player/UnlockModal"
 import { apiPost } from "@/lib/api"
 
@@ -18,6 +18,7 @@ export default function WatchPage({ params }) {
   const [loading, setLoading] = useState(true)
   const [currentEpisode, setCurrentEpisode] = useState(null)
   const [showEpisodes, setShowEpisodes] = useState(false)
+  const [showComments, setShowComments] = useState(false)
   const [unlockedIds, setUnlockedIds] = useState([])
   const [loadingUnlock, setLoadingUnlock] = useState(false)
   const [message, setMessage] = useState("")
@@ -107,7 +108,7 @@ export default function WatchPage({ params }) {
   }
 
   return (
-    <div className="max-w-md mx-auto pb-8">
+    <div className="max-w-md mx-auto pb-6">
       <div className="relative">
         <button
           onClick={() => router.back()}
@@ -122,7 +123,7 @@ export default function WatchPage({ params }) {
           provider={drama.provider}
           description={drama.description}
           onLike={() => {}}
-          onComment={() => {}}
+          onComment={() => setShowComments(true)}
           onShare={() => {}}
         />
       </div>
@@ -159,6 +160,12 @@ export default function WatchPage({ params }) {
         freeLimit={FREE_LIMIT}
       />
 
+      <CommentModal
+        isOpen={showComments}
+        onClose={() => setShowComments(false)}
+        dramaId={drama.id}
+      />
+
       <UnlockModal
         isOpen={!!pendingLockedEpisode}
         episodeNumber={pendingLockedEpisode?.number}
@@ -173,8 +180,6 @@ export default function WatchPage({ params }) {
         onPlayLast={handlePlayLastUnlocked}
         loading={loadingUnlock}
       />
-
-      <CommentSection dramaId={drama.id} />
     </div>
   )
 }
