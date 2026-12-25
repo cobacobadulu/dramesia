@@ -1,25 +1,36 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Search } from "lucide-react"
 import DramaCard from "@/components/drama/DramaCard"
+import { fetchDramas } from "@/lib/api"
 
 const genres = ["Semua", "CEO", "Romansa", "Fantasi", "Keluarga", "Aksi"]
-
-const dummyDramas = [
-  { id: "pewaris-raja-naga", title: "Pewaris Tersembunyi Raja Naga", poster: "https://picsum.photos/seed/drama1/300/400", provider: "DramaBox", genre: "Fantasi" },
-  { id: "ksatria", title: "Kisah Asmara Sang Ksatria", poster: "https://picsum.photos/seed/drama2/300/400", provider: "ReelShort", genre: "Romansa" },
-  { id: "konglomerat", title: "Modal Suara, Taklukkan Konglomerat", poster: "https://picsum.photos/seed/drama3/300/400", provider: "DramaBox", genre: "CEO" },
-  { id: "game-cinta-pewaris", title: "Game Cinta Para Pewaris", poster: "https://picsum.photos/seed/drama4/300/400", provider: "ReelShort", genre: "CEO" },
-]
 
 export default function TemukanPage() {
   const [query, setQuery] = useState("")
   const [activeGenre, setActiveGenre] = useState("Semua")
+  const [dramas, setDramas] = useState([])
+  const [loading, setLoading] = useState(true)
 
-  const filtered = dummyDramas.filter((d) => {
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const res = await fetchDramas()
+        setDramas(res.data || [])
+      } catch {
+        setDramas([])
+      } finally {
+        setLoading(false)
+      }
+    }
+    load()
+  }, [])
+
+  const filtered = dramas.filter((d) => {
     const matchQuery = d.title.toLowerCase().includes(query.toLowerCase())
-    const matchGenre = activeGenre === "Semua" || d.genre === activeGenre
+    const genreList = Array.isArray(d.genre) ? d.genre : []
+    const matchGenre = activeGenre === "Semua" || genreList.includes(activeGenre)
     return matchQuery && matchGenre
   })
 
@@ -52,16 +63,18 @@ export default function TemukanPage() {
         ))}
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        {filtered.map((drama) => (
-          <DramaCard key={drama.id} drama={drama} />
-        ))}
-      </div>
-
-      {filtered.length === 0 && (
+      {loading ? (
+        <p className="text-xs text-muted">Memuat drama...</p>
+      ) : filtered.length === 0 ? (
         <p className="text-center text-xs text-muted py-10">
           Drama tidak ditemukan.
         </p>
+      ) : (
+        <div className="grid grid-cols-2 gap-3">
+          {filtered.map((drama) => (
+            <DramaCard key={drama.id} drama={drama} />
+          ))}
+        </div>
       )}
     </div>
   )
