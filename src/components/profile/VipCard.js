@@ -1,6 +1,8 @@
 "use client"
 
-export default function VipCard({ isVip = false, onUpgrade }) {
+import { Crown } from "lucide-react"
+
+export default function VipCard({ isVip = false, isLoggedIn = false, onUpgrade }) {
   return (
     <div className="rounded-2xl p-4 bg-surface border border-line">
       <div className="flex items-center justify-between gap-3">
@@ -26,11 +28,12 @@ export default function VipCard({ isVip = false, onUpgrade }) {
         </span>
       </div>
 
-      {!isVip && (
+      {!isVip && isLoggedIn && (
         <button
           onClick={onUpgrade}
-          className="mt-4 w-full py-2.5 rounded-xl text-sm font-bold text-white accent-gradient"
+          className="mt-4 w-full py-2.5 rounded-xl text-sm font-bold text-white accent-gradient flex items-center justify-center gap-2"
         >
+          <Crown size={16} className="text-gold" />
           Upgrade ke VIP · Buka 100% Episode
         </button>
       )}
