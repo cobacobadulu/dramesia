@@ -1,13 +1,67 @@
 import { NextResponse } from "next/server"
+import { createClient } from "@/lib/supabase/server"
 
 export async function GET(request) {
-  const { searchParams } = new URL(request.url)
-  const dramaId = searchParams.get("dramaId")
+  try {
+    const { searchParams } = new URL(request.url)
+    const dramaId = searchParams.get("dramaId")
 
-  return NextResponse.json({
-    success: true,
-    message: "API episode Dramesia siap.",
-    dramaId: dramaId || null,
-    data: [],
-  })
+    if (!dramaId) {
+      return NextResponse.json(
+        { success: false, message: "dramaId wajib dikirim." },
+        { status: 400 }
+      )
+    }
+
+    const supabase = await createClient()
+
+    const { data: drama, error: dramaError } = await supabase
+      .from("dramas")
+      .select("id, title, description, poster_url, provider, total_episodes")
+      .eq("id", dramaId)
+      .single()
+
+    if (dramaError || !drama) {
+      return NextResponse.json(
+        { success: false, message: "Drama tidak ditemukan." },
+        { status: 404 }
+      )
+    }
+
+    const { data: episodes, error: episodeError } = await supabase
+      .from("episodes")
+      .select("id, episode_number, video_url, is_free")
+      .eq("drama_id", dramaId)
+      .order("episode_number", { ascending: true })
+
+    if (episodeError) {
+      return NextResponse.json(
+        { success: false, message: "Gagal mengambil episode." },
+        { status: 500 }
+      )
+    }
+
+    return NextResponse.json({
+      success: true,
+      drama: {
+        id: drama.id,
+        title: drama.title,
+        description: drama.description,
+        poster: drama.poster_url,
+        provider: drama.provider,
+        totalEpisodes: drama.total_episodes,
+      },
+      data: (episodes || []).map((ep) => ({
+        id: ep.id,
+        number: ep.episode_number,
+        videoUrl: ep.video_url,
+        isFree: ep.is_free,
+      })),
+    })
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Terjadi kesalahan server." },
+      { status: 500 }
+    )
+  }
 }
