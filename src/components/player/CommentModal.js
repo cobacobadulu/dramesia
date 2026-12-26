@@ -5,10 +5,11 @@ import { X, Send } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { getUser } from "@/lib/auth"
 
-export default function CommentModal({ isOpen, onClose, dramaId }) {
+export default function CommentModal({ isOpen, onClose, dramaId, baseCount = 0 }) {
   const [comments, setComments] = useState([])
   const [text, setText] = useState("")
   const [loading, setLoading] = useState(false)
+  const [addedCount, setAddedCount] = useState(0)
 
   useEffect(() => {
     if (!isOpen || !dramaId) return
@@ -69,6 +70,7 @@ export default function CommentModal({ isOpen, onClose, dramaId }) {
           },
           ...prev,
         ])
+        setAddedCount((c) => c + 1)
         setText("")
       }
     } finally {
@@ -77,6 +79,8 @@ export default function CommentModal({ isOpen, onClose, dramaId }) {
   }
 
   if (!isOpen) return null
+
+  const totalCount = baseCount + comments.length
 
   return (
     <div
@@ -88,7 +92,7 @@ export default function CommentModal({ isOpen, onClose, dramaId }) {
         className="w-full max-w-md max-h-[75vh] rounded-t-3xl bg-surface border-t border-line flex flex-col overflow-hidden"
       >
         <div className="flex items-center justify-between px-4 py-3 border-b border-line shrink-0">
-          <h3 className="text-sm font-bold">Komentar ({comments.length})</h3>
+          <h3 className="text-sm font-bold">Komentar ({totalCount})</h3>
           <button
             onClick={onClose}
             className="p-2 rounded-full border border-line text-muted"
