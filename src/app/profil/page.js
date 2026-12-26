@@ -16,6 +16,8 @@ export default function ProfilPage() {
   const [loadingUser, setLoadingUser] = useState(true)
   const [coinBalance, setCoinBalance] = useState(0)
   const [watchedCount, setWatchedCount] = useState(0)
+  const [likedCount, setLikedCount] = useState(0)
+  const [commentCount, setCommentCount] = useState(0)
   const [modalOpen, setModalOpen] = useState(false)
   const [modalTab, setModalTab] = useState("vip")
 
@@ -36,12 +38,23 @@ export default function ProfilPage() {
           setCoinBalance(data.coin_balance ?? 0)
         }
 
-        const { count } = await supabase
+        const { count: watched } = await supabase
           .from("watch_history")
           .select("id", { count: "exact", head: true })
           .eq("user_id", u.id)
+        setWatchedCount(watched ?? 0)
 
-        setWatchedCount(count ?? 0)
+        const { count: liked } = await supabase
+          .from("favorites")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", u.id)
+        setLikedCount(liked ?? 0)
+
+        const { count: comments } = await supabase
+          .from("comments")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", u.id)
+        setCommentCount(comments ?? 0)
       } else {
         try {
           const raw = localStorage.getItem(HISTORY_KEY)
@@ -50,6 +63,8 @@ export default function ProfilPage() {
         } catch {
           setWatchedCount(0)
         }
+        setLikedCount(0)
+        setCommentCount(0)
       }
 
       setLoadingUser(false)
@@ -73,6 +88,8 @@ export default function ProfilPage() {
     setUser(null)
     setCoinBalance(0)
     setWatchedCount(0)
+    setLikedCount(0)
+    setCommentCount(0)
   }
 
   return (
@@ -131,12 +148,17 @@ export default function ProfilPage() {
             <p className="text-lg font-extrabold">{watchedCount}</p>
             <p className="text-[10px] text-muted">Ditonton</p>
           </Link>
-          <div className="rounded-xl bg-surface-2 p-3">
-            <p className="text-lg font-extrabold">0</p>
+
+          <Link
+            href="/favorit"
+            className="rounded-xl bg-surface-2 p-3 block active:opacity-70"
+          >
+            <p className="text-lg font-extrabold">{likedCount}</p>
             <p className="text-[10px] text-muted">Disukai</p>
-          </div>
+          </Link>
+
           <div className="rounded-xl bg-surface-2 p-3">
-            <p className="text-lg font-extrabold">0</p>
+            <p className="text-lg font-extrabold">{commentCount}</p>
             <p className="text-[10px] text-muted">Komentar</p>
           </div>
         </div>
