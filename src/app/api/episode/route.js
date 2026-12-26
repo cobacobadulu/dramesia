@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 export async function GET(request) {
   try {
@@ -41,17 +42,20 @@ export async function GET(request) {
       )
     }
 
-    const { count: favCount } = await supabase
+    // ===== Agregat publik pakai admin client (bypass RLS) =====
+    const admin = createAdminClient()
+
+    const { count: favCount } = await admin
       .from("favorites")
       .select("id", { count: "exact", head: true })
       .eq("drama_id", dramaId)
 
-    const { count: commentCount } = await supabase
+    const { count: commentCount } = await admin
       .from("comments")
       .select("id", { count: "exact", head: true })
       .eq("drama_id", dramaId)
 
-    // Ambil episode yang sudah pernah dibuka oleh user yang sedang login
+    // ===== Status unlocked per episode untuk user login =====
     let unlockedEpisodeIds = []
     const { data: userData } = await supabase.auth.getUser()
     if (userData?.user) {
