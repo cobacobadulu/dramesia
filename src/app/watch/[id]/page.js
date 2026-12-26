@@ -8,6 +8,8 @@ import EpisodeModal from "@/components/player/EpisodeModal"
 import CommentModal from "@/components/player/CommentModal"
 import UnlockModal from "@/components/player/UnlockModal"
 import { apiPost } from "@/lib/api"
+import { getUser } from "@/lib/auth"
+import { createClient } from "@/lib/supabase/client"
 
 const FREE_LIMIT = 20
 
@@ -23,6 +25,8 @@ export default function WatchPage({ params }) {
   const [loadingUnlock, setLoadingUnlock] = useState(false)
   const [message, setMessage] = useState("")
   const [pendingLockedEpisode, setPendingLockedEpisode] = useState(null)
+  const [liked, setLiked] = useState(false)
+  const [likeLoading, setLikeLoading] = useState(false)
 
   useEffect(() => {
     const load = async () => {
@@ -47,7 +51,54 @@ export default function WatchPage({ params }) {
     load()
   }, [params.id])
 
+  useEffect(() => {
+    const checkLike = async () => {
+      if (!drama) return
+      const user = await getUser()
+      if (!user) return
+      const supabase = createClient()
+      const { data } = await supabase
+        .from("favorites")
+        .select("id")
+        .eq("user_id", user.id)
+        .eq("drama_id", drama.id)
+        .maybeSingle()
+      setLiked(!!data)
+    }
+    checkLike()
+  }, [drama])
+
   const isUnlocked = (ep) => ep.isFree || unlockedIds.includes(ep.id)
+
+  const handleLike = async () => {
+    if (!drama) return
+    setLikeLoading(true)
+    try {
+      const user = await getUser()
+      if (!user) {
+        router.push("/profil")
+        return
+      }
+
+      const supabase = createClient()
+
+      if (liked) {
+        await supabase
+          .from("favorites")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("drama_id", drama.id)
+        setLiked(false)
+      } else {
+        await supabase
+          .from("favorites")
+          .insert({ user_id: user.id, drama_id: drama.id })
+        setLiked(true)
+      }
+    } finally {
+      setLikeLoading(false)
+    }
+  }
 
   const handleSelectEpisode = (ep) => {
     if (isUnlocked(ep)) {
@@ -124,7 +175,9 @@ export default function WatchPage({ params }) {
           description={drama.description}
           episodeLabel={`Ep ${currentEpisode?.number || 1} / ${episodes.length}`}
           onOpenEpisodes={() => setShowEpisodes(true)}
-          onLike={() => {}}
+          onLike={handleLike}
+          liked={liked}
+          likeLoading={likeLoading}
           onComment={() => setShowComments(true)}
           onShare={() => {}}
         />
