@@ -1,39 +1,73 @@
 import { NextResponse } from "next/server"
-import { createClient } from "@/lib/supabase/server"
 
-const MELOLO_BASE = "https://melolo-api-azure.vercel.app"
+const APISHORT_BASE = "https://apishort.com"
 
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url)
-    const mode = searchParams.get("mode") || "latest" // latest | trending | search
-    const query = searchParams.get("query") || ""
-    const limit = searchParams.get("limit") || "10"
+    const action = searchParams.get("action") || "rank"
+    const lang = searchParams.get("lang") || "id"
+    const id = searchParams.get("id") || ""
+    const q = searchParams.get("q") || ""
 
-    let url = `${MELOLO_BASE}/melolo/${mode}`
-    if (mode === "search") {
-      url += `?query=${encodeURIComponent(query)}&limit=${limit}`
-    }
-
-    const res = await fetch(url)
-    if (!res.ok) {
+    const apiKey = process.env.APISHORT_API_KEY
+    if (!apiKey) {
       return NextResponse.json(
-        { success: false, message: "Gagal mengambil data dari Melolo." },
+        { success: false, message: "APISHORT_API_KEY belum diset." },
         { status: 500 }
       )
     }
 
-    const json = await res.json()
+    let path = ""
+    if (action === "rank" || action === "home") {
+      path = `/v1/melolo/api/v1/popular?lang=${lang}`
+    } else if (action === "detail") {
+      path = `/v1/melolo/api/v1/detail/${encodeURIComponent(id)}?lang=${lang}`
+    } else if (action === "search") {
+      path = `/v1/melolo/api/v1/search?q=${encodeURIComponent(q)}&lang=${lang}`
+    } else {
+      return NextResponse.json(
+        { success: false, message: "Action tidak dikenal." },
+        { status: 400 }
+      )
+    }
+
+    const res = await fetch(`${APISHORT_BASE}${path}`, {
+      headers: {
+        "X-API-Key": apiKey,
+        "Accept": "application/json",
+      },
+      cache: "no-store",
+    })
+
+    const text = await res.text()
+    let json = null
+    try {
+      json = JSON.parse(text)
+    } catch {
+      // bukan JSON
+    }
+
+    if (!res.ok) {
+      return NextResponse.json({
+        success: false,
+        status: res.status,
+        message: `APIShort membalas status ${res.status}`,
+        preview: text.slice(0, 300),
+      })
+    }
+
     return NextResponse.json({
       success: true,
-      mode,
-      count: Array.isArray(json) ? json.length : json?.data?.length || 0,
-      raw: json,
+      action,
+      lang,
+      raw: json ?? text.slice(0, 500),
     })
-  } catch {
-    return NextResponse.json(
-      { success: false, message: "Terjadi kesalahan server." },
-      { status: 500 }
-    )
+  } catch (error) {
+    return NextResponse.json({
+      success: false,
+      message: "Gagal fetch ke APIShort.",
+      error: error.message,
+    })
   }
 }
