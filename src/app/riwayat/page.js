@@ -6,6 +6,8 @@ import { Clock } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { getUser } from "@/lib/auth"
 
+const HISTORY_KEY = "dramesia_watch_history"
+
 export default function RiwayatPage() {
   const [history, setHistory] = useState([])
   const [loading, setLoading] = useState(true)
@@ -13,7 +15,28 @@ export default function RiwayatPage() {
   useEffect(() => {
     const loadHistory = async () => {
       const user = await getUser()
+
       if (!user) {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY)
+          const list = raw ? JSON.parse(raw) : []
+          if (Array.isArray(list)) {
+            setHistory(
+              list
+                .map((item) => ({
+                  dramaId: item.dramaId,
+                  title: item.title || "Drama",
+                  poster: item.poster || "",
+                  provider: item.provider || "",
+                  episodeNumber: item.episodeNumber,
+                  watchedAt: item.watchedAt,
+                }))
+                .sort((a, b) => new Date(b.watchedAt) - new Date(a.watchedAt))
+            )
+          }
+        } catch {
+          // diam saja
+        }
         setLoading(false)
         return
       }
