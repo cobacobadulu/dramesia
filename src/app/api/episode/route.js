@@ -51,6 +51,20 @@ export async function GET(request) {
       .select("id", { count: "exact", head: true })
       .eq("drama_id", dramaId)
 
+    // Ambil episode yang sudah pernah dibuka oleh user yang sedang login
+    let unlockedEpisodeIds = []
+    const { data: userData } = await supabase.auth.getUser()
+    if (userData?.user) {
+      const { data: unlocked } = await supabase
+        .from("unlocked_episodes")
+        .select("episode_id")
+        .eq("user_id", userData.user.id)
+
+      if (unlocked) {
+        unlockedEpisodeIds = unlocked.map((u) => u.episode_id)
+      }
+    }
+
     return NextResponse.json({
       success: true,
       drama: {
@@ -68,6 +82,7 @@ export async function GET(request) {
         number: ep.episode_number,
         videoUrl: ep.video_url,
         isFree: ep.is_free,
+        unlocked: unlockedEpisodeIds.includes(ep.id),
       })),
     })
   } catch {
