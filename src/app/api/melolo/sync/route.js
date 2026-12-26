@@ -5,7 +5,7 @@ const APISHORT_BASE = "https://apishort.com"
 export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url)
-    const action = searchParams.get("action") || "rank"
+    const action = searchParams.get("action") || "home"
     const lang = searchParams.get("lang") || "id"
     const id = searchParams.get("id") || ""
     const q = searchParams.get("q") || ""
@@ -19,10 +19,12 @@ export async function GET(request) {
     }
 
     let path = ""
-    if (action === "rank" || action === "home") {
-      path = `/v1/melolo/api/v1/popular?lang=${lang}`
+    if (action === "home") {
+      path = `/v1/melolo/api/v1/home?lang=${lang}`
     } else if (action === "detail") {
       path = `/v1/melolo/api/v1/detail/${encodeURIComponent(id)}?lang=${lang}`
+    } else if (action === "video") {
+      path = `/v1/melolo/api/v1/video?id=${encodeURIComponent(id)}&lang=${lang}`
     } else if (action === "search") {
       path = `/v1/melolo/api/v1/search?q=${encodeURIComponent(q)}&lang=${lang}`
     } else {
