@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 export async function GET() {
   try {
@@ -17,7 +18,8 @@ export async function GET() {
       )
     }
 
-    const { data: favorites } = await supabase
+    const admin = createAdminClient()
+    const { data: favorites } = await admin
       .from("favorites")
       .select("drama_id")
 
