@@ -42,8 +42,40 @@ export default function WatchPage({ params }) {
           setDrama(data.drama)
           setEpisodes(data.data || [])
           setLikeCount(data.drama?.likes || 0)
-          if (data.data?.length > 0) {
-            setCurrentEpisode(data.data[0])
+
+          const list = data.data || []
+          if (list.length > 0) {
+            // Cari episode terakhir dari riwayat
+            let lastEpNumber = null
+            const user = await getUser()
+
+            if (user) {
+              const supabase = createClient()
+              const { data: hist } = await supabase
+                .from("watch_history")
+                .select("episode_number")
+                .eq("user_id", user.id)
+                .eq("drama_id", data.drama.id)
+                .maybeSingle()
+              if (hist?.episode_number) lastEpNumber = hist.episode_number
+            } else {
+              try {
+                const raw = localStorage.getItem(HISTORY_KEY)
+                const arr = raw ? JSON.parse(raw) : []
+                if (Array.isArray(arr)) {
+                  const found = arr.find((h) => h.dramaId === data.drama.id)
+                  if (found?.episodeNumber) lastEpNumber = found.episodeNumber
+                }
+              } catch {
+                // diam saja
+              }
+            }
+
+            const target = lastEpNumber
+              ? list.find((e) => e.number === lastEpNumber)
+              : null
+
+            setCurrentEpisode(target || list[0])
           }
         } else {
           setMessage(data.message || "Drama tidak ditemukan.")
