@@ -11,6 +11,7 @@ export default function VideoPlayer({
   onLike,
   onComment,
   onShare,
+  onEnded,
   episodeLabel,
   onOpenEpisodes,
   liked = false,
@@ -72,9 +73,9 @@ export default function VideoPlayer({
           className="w-full h-full object-cover"
           autoPlay
           playsInline
-          loop
           onPlay={() => setPaused(false)}
           onPause={() => setPaused(true)}
+          onEnded={() => onEnded?.()}
         />
       ) : (
         <div className="w-full h-full flex items-center justify-center text-muted text-sm">
