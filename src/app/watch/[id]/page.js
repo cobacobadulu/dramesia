@@ -112,7 +112,7 @@ export default function WatchPage({ params }) {
           const entry = {
             dramaId: drama.id,
             title: drama.title || "Drama",
-            poster: drama.poster_url || "",
+            poster: drama.poster || drama.poster_url || "",
             provider: drama.provider || "",
             episodeNumber: currentEpisode.number,
             watchedAt,
@@ -312,6 +312,7 @@ export default function WatchPage({ params }) {
         isOpen={showComments}
         onClose={() => setShowComments(false)}
         dramaId={drama.id}
+        baseCount={drama.comments || 0}
       />
 
       <UnlockModal
