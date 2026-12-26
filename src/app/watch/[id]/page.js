@@ -45,7 +45,6 @@ export default function WatchPage({ params }) {
 
           const list = data.data || []
           if (list.length > 0) {
-            // Cari episode terakhir dari riwayat
             let lastEpNumber = null
             const user = await getUser()
 
@@ -281,6 +280,26 @@ export default function WatchPage({ params }) {
     setPendingLockedEpisode(null)
   }
 
+  const handleNextEpisode = () => {
+    if (!currentEpisode) return
+    const nextNumber = currentEpisode.number + 1
+    const nextEp = episodes.find((e) => e.number === nextNumber)
+
+    if (!nextEp) {
+      showToast("Ini episode terakhir")
+      return
+    }
+
+    if (isUnlocked(nextEp)) {
+      setCurrentEpisode(nextEp)
+      setShowEpisodes(false)
+      return
+    }
+
+    setPendingLockedEpisode(nextEp)
+    setShowEpisodes(false)
+  }
+
   if (loading) {
     return (
       <div className="px-4 pt-10 text-xs text-muted max-w-md mx-auto">
@@ -320,6 +339,7 @@ export default function WatchPage({ params }) {
           likeCount={likeCount}
           onComment={() => setShowComments(true)}
           onShare={handleShare}
+          onEnded={handleNextEpisode}
         />
       </div>
 
