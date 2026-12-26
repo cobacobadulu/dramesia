@@ -27,6 +27,7 @@ export default function WatchPage({ params }) {
   const [pendingLockedEpisode, setPendingLockedEpisode] = useState(null)
   const [liked, setLiked] = useState(false)
   const [likeLoading, setLikeLoading] = useState(false)
+  const [likeCount, setLikeCount] = useState(0)
 
   useEffect(() => {
     const load = async () => {
@@ -36,6 +37,7 @@ export default function WatchPage({ params }) {
         if (data.success) {
           setDrama(data.drama)
           setEpisodes(data.data || [])
+          setLikeCount(data.drama?.likes || 0)
           if (data.data?.length > 0) {
             setCurrentEpisode(data.data[0])
           }
@@ -89,11 +91,13 @@ export default function WatchPage({ params }) {
           .eq("user_id", user.id)
           .eq("drama_id", drama.id)
         setLiked(false)
+        setLikeCount((c) => Math.max(0, c - 1))
       } else {
         await supabase
           .from("favorites")
           .insert({ user_id: user.id, drama_id: drama.id })
         setLiked(true)
+        setLikeCount((c) => c + 1)
       }
     } finally {
       setLikeLoading(false)
@@ -178,6 +182,7 @@ export default function WatchPage({ params }) {
           onLike={handleLike}
           liked={liked}
           likeLoading={likeLoading}
+          likeCount={likeCount}
           onComment={() => setShowComments(true)}
           onShare={() => {}}
         />
