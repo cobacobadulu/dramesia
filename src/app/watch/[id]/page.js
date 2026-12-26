@@ -209,29 +209,30 @@ export default function WatchPage({ params }) {
     setShowEpisodes(false)
   }
 
-  const handleUnlockWithCoin = async () => {
-    if (!pendingLockedEpisode) return
-    setLoadingUnlock(true)
-    setMessage("")
-    try {
-      const res = await apiPost("/api/episode/unlock", {
-        episodeId: pendingLockedEpisode.id,
-      })
-      if (res.success) {
-        setUnlockedIds((prev) => [...prev, pendingLockedEpisode.id])
-        setCurrentEpisode(pendingLockedEpisode)
-        setPendingLockedEpisode(null)
-      } else {
-        setMessage(res.message || "Gagal membuka episode.")
-      }
-    } catch {
-      setMessage("Koin tidak cukup atau kamu belum login.")
+const handleUnlockWithCoin = async () => {
+  if (!pendingLockedEpisode) return
+  setLoadingUnlock(true)
+  setMessage("")
+  try {
+    const res = await apiPost("/api/episode/unlock", {
+      episodeId: pendingLockedEpisode.id,
+    })
+    if (res.success) {
+      setUnlockedIds((prev) => [...prev, pendingLockedEpisode.id])
+      setCurrentEpisode(pendingLockedEpisode)
       setPendingLockedEpisode(null)
-      router.push("/profil")
-    } finally {
-      setLoadingUnlock(false)
+      showToast(`Episode ${pendingLockedEpisode.number} berhasil dibuka`)
+    } else {
+      setMessage(res.message || "Gagal membuka episode.")
     }
+  } catch {
+    setMessage("Koin tidak cukup atau kamu belum login.")
+    setPendingLockedEpisode(null)
+    router.push("/profil")
+  } finally {
+    setLoadingUnlock(false)
   }
+}
 
   const handlePlayLastUnlocked = () => {
     if (!pendingLockedEpisode) return
