@@ -17,7 +17,7 @@ export async function GET(request) {
 
     const { data: drama, error: dramaError } = await supabase
       .from("dramas")
-      .select("id, title, description, poster_url, provider, total_episodes, base_likes")
+      .select("id, title, description, poster_url, provider, total_episodes, base_likes, base_comments")
       .eq("id", dramaId)
       .single()
 
@@ -46,6 +46,11 @@ export async function GET(request) {
       .select("id", { count: "exact", head: true })
       .eq("drama_id", dramaId)
 
+    const { count: commentCount } = await supabase
+      .from("comments")
+      .select("id", { count: "exact", head: true })
+      .eq("drama_id", dramaId)
+
     return NextResponse.json({
       success: true,
       drama: {
@@ -56,6 +61,7 @@ export async function GET(request) {
         provider: drama.provider,
         totalEpisodes: drama.total_episodes,
         likes: (drama.base_likes || 0) + (favCount || 0),
+        comments: (drama.base_comments || 0) + (commentCount || 0),
       },
       data: (episodes || []).map((ep) => ({
         id: ep.id,
