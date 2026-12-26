@@ -4,9 +4,10 @@ import { createClient } from "@/lib/supabase/server"
 export async function GET() {
   try {
     const supabase = await createClient()
-    const { data, error } = await supabase
+
+    const { data: dramas, error } = await supabase
       .from("dramas")
-      .select("id, title, description, poster_url, provider, genre, total_episodes")
+      .select("id, title, description, poster_url, provider, genre, total_episodes, base_likes")
       .order("created_at", { ascending: false })
 
     if (error) {
@@ -16,18 +17,27 @@ export async function GET() {
       )
     }
 
-    return NextResponse.json({
-      success: true,
-      data: data.map((d) => ({
-        id: d.id,
-        title: d.title,
-        description: d.description,
-        poster: d.poster_url,
-        provider: d.provider,
-        genre: d.genre,
-        totalEpisodes: d.total_episodes,
-      })),
+    const { data: favorites } = await supabase
+      .from("favorites")
+      .select("drama_id")
+
+    const favoriteCount = {}
+    ;(favorites || []).forEach((f) => {
+      favoriteCount[f.drama_id] = (favoriteCount[f.drama_id] || 0) + 1
     })
+
+    const mapped = (dramas || []).map((d) => ({
+      id: d.id,
+      title: d.title,
+      description: d.description,
+      poster: d.poster_url,
+      provider: d.provider,
+      genre: d.genre,
+      totalEpisodes: d.total_episodes,
+      likes: (d.base_likes || 0) + (favoriteCount[d.id] || 0),
+    }))
+
+    return NextResponse.json({ success: true, data: mapped })
   } catch {
     return NextResponse.json(
       { success: false, message: "Terjadi kesalahan server." },
