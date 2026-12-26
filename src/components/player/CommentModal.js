@@ -18,7 +18,7 @@ export default function CommentModal({ isOpen, onClose, dramaId, baseCount = 0 }
       const supabase = createClient()
       const { data } = await supabase
         .from("comments")
-        .select("id, content, created_at, profiles(full_name)")
+        .select("id, content, created_at, author_name")
         .eq("drama_id", dramaId)
         .order("created_at", { ascending: false })
 
@@ -26,7 +26,7 @@ export default function CommentModal({ isOpen, onClose, dramaId, baseCount = 0 }
         setComments(
           data.map((c) => ({
             id: c.id,
-            user: c.profiles?.full_name || "Pengguna",
+            user: c.author_name || "Pengguna",
             text: c.content,
           }))
         )
@@ -47,6 +47,12 @@ export default function CommentModal({ isOpen, onClose, dramaId, baseCount = 0 }
         return
       }
 
+      const authorName =
+        user.user_metadata?.full_name ||
+        user.user_metadata?.username ||
+        user.email?.split("@")[0] ||
+        "Pengguna"
+
       const supabase = createClient()
       const { data, error } = await supabase
         .from("comments")
@@ -54,18 +60,16 @@ export default function CommentModal({ isOpen, onClose, dramaId, baseCount = 0 }
           user_id: user.id,
           drama_id: dramaId,
           content: text.trim(),
+          author_name: authorName,
         })
-        .select("id, content, created_at, profiles(full_name)")
+        .select("id, content, created_at, author_name")
         .single()
 
       if (!error && data) {
         setComments((prev) => [
           {
             id: data.id,
-            user:
-              data.profiles?.full_name ||
-              user.user_metadata?.full_name ||
-              "Pengguna",
+            user: data.author_name || authorName,
             text: data.content,
           },
           ...prev,
@@ -80,7 +84,7 @@ export default function CommentModal({ isOpen, onClose, dramaId, baseCount = 0 }
 
   if (!isOpen) return null
 
-  const totalCount = baseCount + comments.length
+  const totalCount = baseCount + addedCount
 
   return (
     <div
