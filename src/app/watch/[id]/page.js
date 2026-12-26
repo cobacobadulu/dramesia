@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ChevronLeft } from "lucide-react"
 import VideoPlayer from "@/components/player/VideoPlayer"
@@ -28,6 +28,8 @@ export default function WatchPage({ params }) {
   const [liked, setLiked] = useState(false)
   const [likeLoading, setLikeLoading] = useState(false)
   const [likeCount, setLikeCount] = useState(0)
+  const [shareToast, setShareToast] = useState("")
+  const shareToastTimer = useRef(null)
 
   useEffect(() => {
     const load = async () => {
@@ -70,7 +72,43 @@ export default function WatchPage({ params }) {
     checkLike()
   }, [drama])
 
+  useEffect(() => {
+    return () => {
+      if (shareToastTimer.current) clearTimeout(shareToastTimer.current)
+    }
+  }, [])
+
   const isUnlocked = (ep) => ep.isFree || unlockedIds.includes(ep.id)
+
+  const showToast = (text) => {
+    setShareToast(text)
+    if (shareToastTimer.current) clearTimeout(shareToastTimer.current)
+    shareToastTimer.current = setTimeout(() => setShareToast(""), 2000)
+  }
+
+  const handleShare = async () => {
+    if (!drama) return
+
+    const url = `https://dramesia.vercel.app/watch/${drama.id}`
+    const shareTitle = drama.title
+    const shareText = `${drama.title} — tonton di Dramesia`
+
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: shareTitle, text: shareText, url })
+        return
+      } catch (err) {
+        if (err?.name === "AbortError") return
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(url)
+      showToast("Link disalin")
+    } catch {
+      // diam saja
+    }
+  }
 
   const handleLike = async () => {
     if (!drama) return
@@ -184,7 +222,7 @@ export default function WatchPage({ params }) {
           likeLoading={likeLoading}
           likeCount={likeCount}
           onComment={() => setShowComments(true)}
-          onShare={() => {}}
+          onShare={handleShare}
         />
       </div>
 
@@ -192,6 +230,12 @@ export default function WatchPage({ params }) {
         <p className="px-4 py-2 text-xs text-red-400 max-w-md mx-auto">
           {message}
         </p>
+      )}
+
+      {shareToast && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass text-xs text-white">
+          {shareToast}
+        </div>
       )}
 
       <EpisodeModal
