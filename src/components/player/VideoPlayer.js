@@ -15,6 +15,7 @@ export default function VideoPlayer({
   onOpenEpisodes,
   liked = false,
   likeLoading = false,
+  likeCount = 0,
 }) {
   const videoRef = useRef(null)
   const hideTimer = useRef(null)
@@ -140,7 +141,9 @@ export default function VideoPlayer({
                 className={liked ? "text-red-500 fill-red-500" : "text-white"}
               />
             </span>
-            <span className="text-[10px]">{liked ? "Disukai" : "Suka"}</span>
+            <span className="text-[10px]">
+              {likeCount > 0 ? likeCount : "Suka"}
+            </span>
           </button>
 
           <button
