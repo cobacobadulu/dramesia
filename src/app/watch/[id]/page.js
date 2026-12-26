@@ -7,6 +7,7 @@ import VideoPlayer from "@/components/player/VideoPlayer"
 import EpisodeModal from "@/components/player/EpisodeModal"
 import CommentModal from "@/components/player/CommentModal"
 import UnlockModal from "@/components/player/UnlockModal"
+import Toast from "@/components/ui/Toast"
 import { apiPost } from "@/lib/api"
 import { getUser } from "@/lib/auth"
 import { createClient } from "@/lib/supabase/client"
@@ -296,11 +297,7 @@ export default function WatchPage({ params }) {
         </p>
       )}
 
-      {shareToast && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full glass text-xs text-white">
-          {shareToast}
-        </div>
-      )}
+      <Toast message={shareToast} type="success" />
 
       <EpisodeModal
         isOpen={showEpisodes}
