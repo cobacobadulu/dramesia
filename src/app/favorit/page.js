@@ -23,15 +23,18 @@ export default function FavoritPage() {
         .from("favorites")
         .select("drama_id, dramas(id, title, poster_url, provider)")
         .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
 
       if (data) {
         setFavorites(
-          data.map((f) => ({
-            id: f.dramas.id,
-            title: f.dramas.title,
-            poster: f.dramas.poster_url,
-            provider: f.dramas.provider,
-          }))
+          data
+            .filter((f) => f.dramas)
+            .map((f) => ({
+              id: f.dramas.id,
+              title: f.dramas.title,
+              poster: f.dramas.poster_url,
+              provider: f.dramas.provider,
+            }))
         )
       }
       setLoading(false)
