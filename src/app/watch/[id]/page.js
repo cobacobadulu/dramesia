@@ -135,7 +135,7 @@ export default function WatchPage({ params }) {
     recordHistory()
   }, [drama?.id, currentEpisode?.number])
 
-  const isUnlocked = (ep) => ep.isFree || unlockedIds.includes(ep.id)
+  const isUnlocked = (ep) => ep.isFree || ep.unlocked || unlockedIds.includes(ep.id)
 
   const showToast = (text) => {
     setShareToast(text)
