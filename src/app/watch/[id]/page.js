@@ -12,6 +12,7 @@ import { getUser } from "@/lib/auth"
 import { createClient } from "@/lib/supabase/client"
 
 const FREE_LIMIT = 20
+const HISTORY_KEY = "dramesia_watch_history"
 
 export default function WatchPage({ params }) {
   const router = useRouter()
@@ -77,6 +78,62 @@ export default function WatchPage({ params }) {
       if (shareToastTimer.current) clearTimeout(shareToastTimer.current)
     }
   }, [])
+
+  // ===== Watch History otomatis =====
+  useEffect(() => {
+    const recordHistory = async () => {
+      if (!drama?.id || !currentEpisode?.number) return
+
+      try {
+        const user = await getUser()
+        const watchedAt = new Date().toISOString()
+
+        if (user) {
+          const supabase = createClient()
+          await supabase.from("watch_history").upsert(
+            {
+              user_id: user.id,
+              drama_id: drama.id,
+              episode_number: currentEpisode.number,
+              watched_at: watchedAt,
+            },
+            { onConflict: "user_id,drama_id" }
+          )
+        } else {
+          const raw = localStorage.getItem(HISTORY_KEY)
+          let list = []
+          try {
+            list = raw ? JSON.parse(raw) : []
+          } catch {
+            list = []
+          }
+          if (!Array.isArray(list)) list = []
+
+          const entry = {
+            dramaId: drama.id,
+            title: drama.title || "Drama",
+            poster: drama.poster_url || "",
+            provider: drama.provider || "",
+            episodeNumber: currentEpisode.number,
+            watchedAt,
+          }
+
+          const idx = list.findIndex((h) => h.dramaId === drama.id)
+          if (idx >= 0) {
+            list[idx] = entry
+          } else {
+            list.unshift(entry)
+          }
+
+          localStorage.setItem(HISTORY_KEY, JSON.stringify(list))
+        }
+      } catch {
+        // diam saja, best-effort
+      }
+    }
+
+    recordHistory()
+  }, [drama?.id, currentEpisode?.number])
 
   const isUnlocked = (ep) => ep.isFree || unlockedIds.includes(ep.id)
 
