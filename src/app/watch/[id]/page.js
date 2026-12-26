@@ -90,7 +90,7 @@ export default function WatchPage({ params }) {
 
         if (user) {
           const supabase = createClient()
-          await supabase.from("watch_history").upsert(
+          const { error } = await supabase.from("watch_history").upsert(
             {
               user_id: user.id,
               drama_id: drama.id,
@@ -99,6 +99,10 @@ export default function WatchPage({ params }) {
             },
             { onConflict: "user_id,drama_id" }
           )
+          if (error) {
+            console.error("watch_history upsert error:", error)
+            setMessage(`Gagal mencatat riwayat: ${error.message}`)
+          }
         } else {
           const raw = localStorage.getItem(HISTORY_KEY)
           let list = []
@@ -127,8 +131,9 @@ export default function WatchPage({ params }) {
 
           localStorage.setItem(HISTORY_KEY, JSON.stringify(list))
         }
-      } catch {
-        // diam saja, best-effort
+      } catch (err) {
+        console.error("recordHistory error:", err)
+        setMessage(`Riwayat gagal: ${err.message || "unknown"}`)
       }
     }
 
@@ -209,30 +214,31 @@ export default function WatchPage({ params }) {
     setShowEpisodes(false)
   }
 
-const handleUnlockWithCoin = async () => {
-  if (!pendingLockedEpisode) return
-  setLoadingUnlock(true)
-  setMessage("")
-  try {
-    const res = await apiPost("/api/episode/unlock", {
-      episodeId: pendingLockedEpisode.id,
-    })
-    if (res.success) {
-      setUnlockedIds((prev) => [...prev, pendingLockedEpisode.id])
-      setCurrentEpisode(pendingLockedEpisode)
+  const handleUnlockWithCoin = async () => {
+    if (!pendingLockedEpisode) return
+    setLoadingUnlock(true)
+    setMessage("")
+    const targetNumber = pendingLockedEpisode.number
+    try {
+      const res = await apiPost("/api/episode/unlock", {
+        episodeId: pendingLockedEpisode.id,
+      })
+      if (res.success) {
+        setUnlockedIds((prev) => [...prev, pendingLockedEpisode.id])
+        setCurrentEpisode(pendingLockedEpisode)
+        setPendingLockedEpisode(null)
+        showToast(`Episode ${targetNumber} berhasil dibuka`)
+      } else {
+        setMessage(res.message || "Gagal membuka episode.")
+      }
+    } catch {
+      setMessage("Koin tidak cukup atau kamu belum login.")
       setPendingLockedEpisode(null)
-      showToast(`Episode ${pendingLockedEpisode.number} berhasil dibuka`)
-    } else {
-      setMessage(res.message || "Gagal membuka episode.")
+      router.push("/profil")
+    } finally {
+      setLoadingUnlock(false)
     }
-  } catch {
-    setMessage("Koin tidak cukup atau kamu belum login.")
-    setPendingLockedEpisode(null)
-    router.push("/profil")
-  } finally {
-    setLoadingUnlock(false)
   }
-}
 
   const handlePlayLastUnlocked = () => {
     if (!pendingLockedEpisode) return
