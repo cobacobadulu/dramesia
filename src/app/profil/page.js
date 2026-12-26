@@ -9,10 +9,13 @@ import TransactionModal from "@/components/profile/TransactionModal"
 import { getUser, signOut } from "@/lib/auth"
 import { createClient } from "@/lib/supabase/client"
 
+const HISTORY_KEY = "dramesia_watch_history"
+
 export default function ProfilPage() {
   const [user, setUser] = useState(null)
   const [loadingUser, setLoadingUser] = useState(true)
   const [coinBalance, setCoinBalance] = useState(0)
+  const [watchedCount, setWatchedCount] = useState(0)
   const [modalOpen, setModalOpen] = useState(false)
   const [modalTab, setModalTab] = useState("vip")
 
@@ -31,6 +34,21 @@ export default function ProfilPage() {
 
         if (data) {
           setCoinBalance(data.coin_balance ?? 0)
+        }
+
+        const { count } = await supabase
+          .from("watch_history")
+          .select("id", { count: "exact", head: true })
+          .eq("user_id", u.id)
+
+        setWatchedCount(count ?? 0)
+      } else {
+        try {
+          const raw = localStorage.getItem(HISTORY_KEY)
+          const list = raw ? JSON.parse(raw) : []
+          setWatchedCount(Array.isArray(list) ? list.length : 0)
+        } catch {
+          setWatchedCount(0)
         }
       }
 
@@ -54,6 +72,7 @@ export default function ProfilPage() {
     await signOut()
     setUser(null)
     setCoinBalance(0)
+    setWatchedCount(0)
   }
 
   return (
@@ -105,10 +124,13 @@ export default function ProfilPage() {
       <div className="rounded-2xl p-4 bg-surface border border-line">
         <p className="text-sm font-bold mb-3">Statistik</p>
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="rounded-xl bg-surface-2 p-3">
-            <p className="text-lg font-extrabold">0</p>
+          <Link
+            href="/riwayat"
+            className="rounded-xl bg-surface-2 p-3 block active:opacity-70"
+          >
+            <p className="text-lg font-extrabold">{watchedCount}</p>
             <p className="text-[10px] text-muted">Ditonton</p>
-          </div>
+          </Link>
           <div className="rounded-xl bg-surface-2 p-3">
             <p className="text-lg font-extrabold">0</p>
             <p className="text-[10px] text-muted">Disukai</p>
