@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState } from "react"
-import { Heart, MessageCircle, Share2, Volume2, VolumeX, Play, Pause } from "lucide-react"
+import { Heart, MessageCircle, Share2, Volume2, VolumeX, Play } from "lucide-react"
 
 export default function VideoPlayer({
   src,
@@ -13,6 +13,8 @@ export default function VideoPlayer({
   onShare,
   episodeLabel,
   onOpenEpisodes,
+  liked = false,
+  likeLoading = false,
 }) {
   const videoRef = useRef(null)
   const hideTimer = useRef(null)
@@ -33,11 +35,6 @@ export default function VideoPlayer({
       if (hideTimer.current) clearTimeout(hideTimer.current)
     }
   }, [])
-
-  const revealUi = () => {
-    setUiVisible(true)
-    if (!paused) scheduleHide()
-  }
 
   const handleTapVideo = () => {
     const video = videoRef.current
@@ -133,14 +130,17 @@ export default function VideoPlayer({
           <button
             onClick={(e) => {
               e.stopPropagation()
-              onLike?.()
+              if (!likeLoading) onLike?.()
             }}
             className="flex flex-col items-center gap-1"
           >
             <span className="w-10 h-10 rounded-full glass flex items-center justify-center">
-              <Heart size={18} />
+              <Heart
+                size={18}
+                className={liked ? "text-red-500 fill-red-500" : "text-white"}
+              />
             </span>
-            <span className="text-[10px]">Suka</span>
+            <span className="text-[10px]">{liked ? "Disukai" : "Suka"}</span>
           </button>
 
           <button
