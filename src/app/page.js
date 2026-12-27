@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import AnimatedTitle from "@/components/drama/AnimatedTitle"
 import DramaSlider from "@/components/drama/DramaSlider"
+import SkeletonShimmer from "@/components/ui/SkeletonShimmer"
 import { fetchDramas } from "@/lib/api"
 
 export default function Home() {
@@ -35,7 +36,9 @@ export default function Home() {
       </p>
 
       {loading ? (
-        <p className="text-xs text-muted mt-6">Memuat drama...</p>
+        <div className="mt-6">
+          <SkeletonShimmer variant="card" count={4} />
+        </div>
       ) : dramas.length === 0 ? (
         <p className="text-xs text-muted mt-6">Belum ada drama.</p>
       ) : (
