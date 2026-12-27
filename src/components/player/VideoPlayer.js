@@ -17,6 +17,7 @@ export default function VideoPlayer({
   liked = false,
   likeLoading = false,
   likeCount = 0,
+  commentCount = 0,
 }) {
   const videoRef = useRef(null)
   const hideTimer = useRef(null)
@@ -157,7 +158,9 @@ export default function VideoPlayer({
             <span className="w-10 h-10 rounded-full glass flex items-center justify-center">
               <MessageCircle size={18} />
             </span>
-            <span className="text-[10px]">Komentar</span>
+            <span className="text-[10px]">
+              {commentCount > 0 ? commentCount : "Komentar"}
+            </span>
           </button>
 
           <button
