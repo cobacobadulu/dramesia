@@ -2,7 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
+:root,
+[data-theme="dark"] {
   --background: #070a12;
   --surface: #0e1320;
   --surface-2: #151b2c;
@@ -12,6 +13,22 @@
   --accent: #7c3aed;
   --accent-2: #2563eb;
   --gold: #f5b942;
+  --glass-bg: rgba(14, 19, 32, 0.72);
+  --scrollbar-thumb: rgba(255, 255, 255, 0.15);
+}
+
+[data-theme="light"] {
+  --background: #f5f7fb;
+  --surface: #ffffff;
+  --surface-2: #eef1f8;
+  --border: rgba(0, 0, 0, 0.08);
+  --text: #111827;
+  --text-muted: #6b7280;
+  --accent: #7c3aed;
+  --accent-2: #2563eb;
+  --gold: #b9820a;
+  --glass-bg: rgba(255, 255, 255, 0.78);
+  --scrollbar-thumb: rgba(0, 0, 0, 0.18);
 }
 
 * {
@@ -29,6 +46,7 @@ body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 a {
@@ -45,7 +63,7 @@ a {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
+  background: var(--scrollbar-thumb);
   border-radius: 999px;
 }
 
@@ -71,7 +89,7 @@ a {
 
 /* Efek glass untuk floating pill / card */
 .glass {
-  background: rgba(14, 19, 32, 0.72);
+  background: var(--glass-bg);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border: 1px solid var(--border);
