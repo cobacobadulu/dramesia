@@ -16,9 +16,28 @@ export const viewport = {
   themeColor: "#070a12",
 }
 
+const THEME_SCRIPT = `
+(function(){
+  try {
+    var raw = localStorage.getItem("dramesia_settings");
+    var dark = true;
+    if (raw) {
+      var s = JSON.parse(raw);
+      if (typeof s.darkMode === "boolean") dark = s.darkMode;
+    }
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  } catch (e) {
+    document.documentElement.setAttribute("data-theme", "dark");
+  }
+})();
+`
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="id">
+    <html lang="id" data-theme="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <SmoothScroll>
           <Header />
