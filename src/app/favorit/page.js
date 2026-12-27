@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Heart } from "lucide-react"
 import DramaCard from "@/components/drama/DramaCard"
+import SkeletonShimmer from "@/components/ui/SkeletonShimmer"
 import { createClient } from "@/lib/supabase/client"
 import { getUser } from "@/lib/auth"
 
@@ -48,7 +49,7 @@ export default function FavoritPage() {
       <h1 className="text-xl font-extrabold mb-4">Favorit</h1>
 
       {loading ? (
-        <p className="text-xs text-muted">Memuat...</p>
+        <SkeletonShimmer variant="card" count={4} />
       ) : favorites.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line p-8 text-center">
           <Heart size={28} className="text-muted mx-auto mb-2" />
