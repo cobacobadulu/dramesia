@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Clock } from "lucide-react"
+import SkeletonShimmer from "@/components/ui/SkeletonShimmer"
 import { createClient } from "@/lib/supabase/client"
 import { getUser } from "@/lib/auth"
 
@@ -71,7 +72,7 @@ export default function RiwayatPage() {
       <h1 className="text-xl font-extrabold mb-4">Riwayat</h1>
 
       {loading ? (
-        <p className="text-xs text-muted">Memuat...</p>
+        <SkeletonShimmer variant="row" count={3} />
       ) : history.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line p-8 text-center">
           <Clock size={28} className="text-muted mx-auto mb-2" />
