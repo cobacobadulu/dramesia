@@ -56,7 +56,7 @@ export default function PengaturanPage() {
   const handleLogout = async () => {
     await signOut()
     setUser(null)
-    router.push("/")
+    router.push("/profil")
   }
 
   return (
@@ -79,7 +79,9 @@ export default function PengaturanPage() {
             </span>
             <div>
               <p className="text-sm font-bold">Tema Tampilan</p>
-              <p className="text-[10px] text-muted">Mode Gelap aktif</p>
+              <p className="text-[10px] text-muted">
+                {darkMode ? "Mode Gelap aktif" : "Mode Terang aktif"}
+              </p>
             </div>
           </div>
           <button
