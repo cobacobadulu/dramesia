@@ -25,8 +25,13 @@ export default function PengaturanPage() {
       const raw = localStorage.getItem(SETTINGS_KEY)
       if (raw) {
         const s = JSON.parse(raw)
-        setDarkMode(s.darkMode ?? true)
+        const nextDark = s.darkMode ?? true
+        setDarkMode(nextDark)
         setAdultContent(s.adultContent ?? false)
+        document.documentElement.setAttribute(
+          "data-theme",
+          nextDark ? "dark" : "light"
+        )
       }
     } catch {
       // diam saja
@@ -44,6 +49,7 @@ export default function PengaturanPage() {
   const toggleDark = () => {
     const next = !darkMode
     setDarkMode(next)
+    document.documentElement.setAttribute("data-theme", next ? "dark" : "light")
     saveSettings({ darkMode: next, adultContent })
   }
 
