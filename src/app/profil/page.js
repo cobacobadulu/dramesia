@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { LogOut, User } from "lucide-react"
+import { LogOut, User, Settings } from "lucide-react"
 import VipCard from "@/components/profile/VipCard"
 import CoinCard from "@/components/profile/CoinCard"
 import TransactionModal from "@/components/profile/TransactionModal"
@@ -163,6 +163,17 @@ export default function ProfilPage() {
           </div>
         </div>
       </div>
+
+      <Link
+        href="/pengaturan"
+        className="rounded-2xl p-4 bg-surface border border-line flex items-center gap-3 active:opacity-70"
+      >
+        <span className="w-10 h-10 rounded-xl bg-surface-2 border border-line flex items-center justify-center text-gold">
+          <Settings size={18} />
+        </span>
+        <span className="text-sm font-bold flex-1">Pengaturan</span>
+        <span className="text-muted">›</span>
+      </Link>
 
       <TransactionModal
         isOpen={modalOpen}
