@@ -326,21 +326,22 @@ export default function WatchPage({ params }) {
           <ChevronLeft size={18} />
         </button>
 
-        <VideoPlayer
-          src={currentEpisode?.videoUrl || ""}
-          title={drama.title}
-          provider={drama.provider}
-          description={drama.description}
-          episodeLabel={`Ep ${currentEpisode?.number || 1} / ${episodes.length}`}
-          onOpenEpisodes={() => setShowEpisodes(true)}
-          onLike={handleLike}
-          liked={liked}
-          likeLoading={likeLoading}
-          likeCount={likeCount}
-          onComment={() => setShowComments(true)}
-          onShare={handleShare}
-          onEnded={handleNextEpisode}
-        />
+    <VideoPlayer
+      src={currentEpisode?.videoUrl || ""}
+      title={drama.title}
+      provider={drama.provider}
+      description={drama.description}
+      episodeLabel={`Ep ${currentEpisode?.number || 1} / ${episodes.length}`}
+      onOpenEpisodes={() => setShowEpisodes(true)}
+      onLike={handleLike}
+      liked={liked}
+      likeLoading={likeLoading}
+      likeCount={likeCount}
+      commentCount={drama.comments || 0}
+      onComment={() => setShowComments(true)}
+      onShare={handleShare}
+      onEnded={handleNextEpisode}
+         />
       </div>
 
       {message && (
