@@ -8,6 +8,7 @@ import EpisodeModal from "@/components/player/EpisodeModal"
 import CommentModal from "@/components/player/CommentModal"
 import UnlockModal from "@/components/player/UnlockModal"
 import Toast from "@/components/ui/Toast"
+import LoadingPopup from "@/components/ui/LoadingPopup"
 import { apiPost } from "@/lib/api"
 import { getUser } from "@/lib/auth"
 import { createClient } from "@/lib/supabase/client"
@@ -307,11 +308,7 @@ export default function WatchPage({ params }) {
   }
 
   if (loading) {
-    return (
-      <div className="px-4 pt-10 text-xs text-muted max-w-md mx-auto">
-        Memuat drama...
-      </div>
-    )
+    return <LoadingPopup isOpen message="Memuat drama..." />
   }
 
   if (!drama) {
