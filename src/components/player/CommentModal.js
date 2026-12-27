@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client"
 import { getUser } from "@/lib/auth"
 import ConfirmModal from "@/components/ui/ConfirmModal"
 import EditCommentModal from "@/components/ui/EditCommentModal"
+import LoginRequiredModal from "@/components/ui/LoginRequiredModal"
 
 export default function CommentModal({ isOpen, onClose, dramaId, baseCount = 0, onCommentAdded }) {
   const [comments, setComments] = useState([])
@@ -18,6 +19,7 @@ export default function CommentModal({ isOpen, onClose, dramaId, baseCount = 0, 
   const [editTarget, setEditTarget] = useState(null)
   const [modalLoading, setModalLoading] = useState(false)
   const [toastMsg, setToastMsg] = useState("")
+  const [loginModalOpen, setLoginModalOpen] = useState(false)
 
   useEffect(() => {
     if (!isOpen || !dramaId) return
@@ -61,7 +63,7 @@ export default function CommentModal({ isOpen, onClose, dramaId, baseCount = 0, 
     try {
       const user = await getUser()
       if (!user) {
-        alert("Kamu harus login dulu untuk berkomentar.")
+        setLoginModalOpen(true)
         return
       }
 
@@ -154,7 +156,7 @@ export default function CommentModal({ isOpen, onClose, dramaId, baseCount = 0, 
 
   if (!isOpen) return null
 
-  const totalCount = baseCount + 0
+  const totalCount = baseCount + addedCount
 
   return (
     <>
@@ -268,6 +270,12 @@ export default function CommentModal({ isOpen, onClose, dramaId, baseCount = 0, 
         loading={modalLoading}
         onSave={handleEditSave}
         onCancel={() => setEditTarget(null)}
+      />
+
+      <LoginRequiredModal
+        isOpen={loginModalOpen}
+        message="Kamu harus login dulu untuk berkomentar."
+        onClose={() => setLoginModalOpen(false)}
       />
     </>
   )
