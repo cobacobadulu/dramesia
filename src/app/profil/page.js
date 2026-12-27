@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { LogOut, User, Settings } from "lucide-react"
+import { User, Settings } from "lucide-react"
 import VipCard from "@/components/profile/VipCard"
 import CoinCard from "@/components/profile/CoinCard"
 import TransactionModal from "@/components/profile/TransactionModal"
-import { getUser, signOut } from "@/lib/auth"
+import { getUser } from "@/lib/auth"
 import { createClient } from "@/lib/supabase/client"
 
 const HISTORY_KEY = "dramesia_watch_history"
@@ -83,15 +83,6 @@ export default function ProfilPage() {
     setModalOpen(true)
   }
 
-  const handleLogout = async () => {
-    await signOut()
-    setUser(null)
-    setCoinBalance(0)
-    setWatchedCount(0)
-    setLikedCount(0)
-    setCommentCount(0)
-  }
-
   return (
     <div className="px-4 pt-6 space-y-4 max-w-md mx-auto">
       <div className="rounded-2xl p-4 bg-surface border border-line flex items-center gap-3">
@@ -117,15 +108,7 @@ export default function ProfilPage() {
           )}
         </div>
 
-        {user ? (
-          <button
-            onClick={handleLogout}
-            className="flex items-center gap-1 px-3 py-2 rounded-xl text-[10px] font-bold border border-line text-muted"
-          >
-            <LogOut size={12} />
-            Keluar
-          </button>
-        ) : (
+        {!user && (
           <Link
             href="/login"
             className="px-3 py-2 rounded-xl text-[10px] font-bold text-white accent-gradient"
