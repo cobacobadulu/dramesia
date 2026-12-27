@@ -30,6 +30,7 @@ export default function WatchPage({ params }) {
   const [liked, setLiked] = useState(false)
   const [likeLoading, setLikeLoading] = useState(false)
   const [likeCount, setLikeCount] = useState(0)
+  const [commentCount, setCommentCount] = useState(0)
   const [shareToast, setShareToast] = useState("")
   const shareToastTimer = useRef(null)
 
@@ -42,6 +43,7 @@ export default function WatchPage({ params }) {
           setDrama(data.drama)
           setEpisodes(data.data || [])
           setLikeCount(data.drama?.likes || 0)
+          setCommentCount(data.drama?.comments || 0)
 
           const list = data.data || []
           if (list.length > 0) {
@@ -300,6 +302,10 @@ export default function WatchPage({ params }) {
     setShowEpisodes(false)
   }
 
+  const handleCommentAdded = () => {
+    setCommentCount((c) => c + 1)
+  }
+
   if (loading) {
     return (
       <div className="px-4 pt-10 text-xs text-muted max-w-md mx-auto">
@@ -326,22 +332,22 @@ export default function WatchPage({ params }) {
           <ChevronLeft size={18} />
         </button>
 
-    <VideoPlayer
-      src={currentEpisode?.videoUrl || ""}
-      title={drama.title}
-      provider={drama.provider}
-      description={drama.description}
-      episodeLabel={`Ep ${currentEpisode?.number || 1} / ${episodes.length}`}
-      onOpenEpisodes={() => setShowEpisodes(true)}
-      onLike={handleLike}
-      liked={liked}
-      likeLoading={likeLoading}
-      likeCount={likeCount}
-      commentCount={drama.comments || 0}
-      onComment={() => setShowComments(true)}
-      onShare={handleShare}
-      onEnded={handleNextEpisode}
-         />
+        <VideoPlayer
+          src={currentEpisode?.videoUrl || ""}
+          title={drama.title}
+          provider={drama.provider}
+          description={drama.description}
+          episodeLabel={`Ep ${currentEpisode?.number || 1} / ${episodes.length}`}
+          onOpenEpisodes={() => setShowEpisodes(true)}
+          onLike={handleLike}
+          liked={liked}
+          likeLoading={likeLoading}
+          likeCount={likeCount}
+          commentCount={commentCount}
+          onComment={() => setShowComments(true)}
+          onShare={handleShare}
+          onEnded={handleNextEpisode}
+        />
       </div>
 
       {message && (
@@ -369,7 +375,8 @@ export default function WatchPage({ params }) {
         isOpen={showComments}
         onClose={() => setShowComments(false)}
         dramaId={drama.id}
-        baseCount={drama.comments || 0}
+        baseCount={commentCount}
+        onCommentAdded={handleCommentAdded}
       />
 
       <UnlockModal
