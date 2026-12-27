@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { Search } from "lucide-react"
 import DramaCard from "@/components/drama/DramaCard"
+import SkeletonShimmer from "@/components/ui/SkeletonShimmer"
 import { fetchDramas } from "@/lib/api"
 
 const genres = ["Semua", "CEO", "Romansa", "Fantasi", "Keluarga", "Aksi"]
@@ -64,7 +65,7 @@ export default function TemukanPage() {
       </div>
 
       {loading ? (
-        <p className="text-xs text-muted">Memuat drama...</p>
+        <SkeletonShimmer variant="card" count={4} />
       ) : filtered.length === 0 ? (
         <p className="text-center text-xs text-muted py-10">
           Drama tidak ditemukan.
