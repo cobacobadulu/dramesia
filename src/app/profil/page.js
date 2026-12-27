@@ -6,6 +6,7 @@ import { User, Settings } from "lucide-react"
 import VipCard from "@/components/profile/VipCard"
 import CoinCard from "@/components/profile/CoinCard"
 import TransactionModal from "@/components/profile/TransactionModal"
+import SkeletonShimmer from "@/components/ui/SkeletonShimmer"
 import { getUser } from "@/lib/auth"
 import { createClient } from "@/lib/supabase/client"
 
@@ -92,7 +93,7 @@ export default function ProfilPage() {
 
         <div className="flex-1 min-w-0">
           {loadingUser ? (
-            <p className="text-xs text-muted">Memuat akun...</p>
+            <SkeletonShimmer variant="text" count={2} className="w-32" />
           ) : user ? (
             <>
               <p className="text-sm font-bold truncate">
@@ -108,7 +109,7 @@ export default function ProfilPage() {
           )}
         </div>
 
-        {!user && (
+        {!user && !loadingUser && (
           <Link
             href="/login"
             className="px-3 py-2 rounded-xl text-[10px] font-bold text-white accent-gradient"
