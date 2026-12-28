@@ -2,6 +2,12 @@ import { NextResponse } from "next/server"
 import crypto from "crypto"
 import { createAdminClient } from "@/lib/supabase/admin"
 
+const VIP_DURATION_DAYS = {
+  vip3: 3,
+  vip7: 7,
+  vip30: 30,
+}
+
 export async function POST(request) {
   try {
     const rawBody = await request.text()
@@ -52,7 +58,7 @@ export async function POST(request) {
     // Cari transaksi pending berdasarkan reference
     const { data: tx } = await supabase
       .from("coin_transactions")
-      .select("id, user_id, amount, status")
+      .select("id, user_id, amount, status, type, package")
       .eq("reference", String(transactionId))
       .maybeSingle()
 
@@ -77,8 +83,51 @@ export async function POST(request) {
       .update({ status: "paid" })
       .eq("id", tx.id)
 
-    // Tambah koin ke profil (bagian koin ditangani di sini)
-    if (tx.amount > 0) {
+    // ===== Proses VIP atau Koin =====
+    if (tx.type === "vip" && tx.package) {
+      const days = VIP_DURATION_DAYS[tx.package] || 0
+
+      if (days > 0) {
+        const now = new Date()
+        const expiresAt = new Date(now.getTime() + days * 24 * 60 * 60 * 1000)
+
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("vip_expires_at, is_vip")
+          .eq("id", tx.user_id)
+          .single()
+
+        // Kalau masih VIP aktif, perpanjang dari tanggal expired lama
+        const baseTime =
+          profile?.is_vip &&
+          profile?.vip_expires_at &&
+          new Date(profile.vip_expires_at) > now
+            ? new Date(profile.vip_expires_at)
+            : now
+
+        const newExpires = new Date(
+          baseTime.getTime() + days * 24 * 60 * 60 * 1000
+        )
+
+        await supabase
+          .from("profiles")
+          .update({
+            is_vip: true,
+            vip_expires_at: newExpires.toISOString(),
+          })
+          .eq("id", tx.user_id)
+
+        await supabase.from("vip_subscriptions").insert({
+          user_id: tx.user_id,
+          package: tx.package,
+          price: 0,
+          started_at: now.toISOString(),
+          expires_at: newExpires.toISOString(),
+          status: "active",
+        })
+      }
+    } else if (tx.amount > 0) {
+      // ===== Koin =====
       const { data: profile } = await supabase
         .from("profiles")
         .select("coin_balance")
