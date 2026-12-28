@@ -47,6 +47,7 @@ export async function POST(request) {
       description: description || "Pembayaran Dramesia",
       qris_method: "qris_two",
       fee_by: "user",
+      test: "1",
     })
 
     const res = await fetch("https://api.buatqris.site", {
