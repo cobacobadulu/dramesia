@@ -1,7 +1,9 @@
 "use client"
 
-import { useState } from "react"
-import { X, Crown, Coins, History, Loader2 } from "lucide-react"
+import { useEffect, useState } from "react"
+import { X, Loader2 } from "lucide-react"
+import { createClient } from "@/lib/supabase/client"
+import { getUser } from "@/lib/auth"
 
 const VIP_PACKAGES = [
   { id: "vip3", label: "VIP 3 Hari", desc: "Akses penuh 100% episode selama 3 hari", price: 2000 },
@@ -15,14 +17,76 @@ const COIN_PACKAGES = [
   { id: "c500", label: "500 Koin + Bonus 20", desc: "Paling hemat · Total 520 Koin", price: 10000, coins: 520 },
 ]
 
+const PACKAGE_LABELS = {
+  vip3: "VIP 3 Hari",
+  vip7: "VIP 7 Hari",
+  vip30: "VIP 30 Hari",
+  c50: "50 Koin",
+  c100: "105 Koin",
+  c500: "520 Koin",
+}
+
+const STATUS_LABELS = {
+  pending: "Menunggu",
+  paid: "Berhasil",
+  expired: "Kedaluwarsa",
+  failed: "Gagal",
+}
+
 const formatRupiah = (n) =>
   new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(n)
+
+const formatDate = (iso) => {
+  try {
+    return new Date(iso).toLocaleString("id-ID", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+  } catch {
+    return ""
+  }
+}
 
 export default function TransactionModal({ isOpen, onClose, initialTab = "vip" }) {
   const [tab, setTab] = useState(initialTab)
   const [loadingPkg, setLoadingPkg] = useState(null)
   const [order, setOrder] = useState(null)
   const [errorMsg, setErrorMsg] = useState("")
+  const [history, setHistory] = useState([])
+  const [historyLoading, setHistoryLoading] = useState(false)
+
+  useEffect(() => {
+    if (!isOpen || tab !== "history") return
+
+    const loadHistory = async () => {
+      setHistoryLoading(true)
+      try {
+        const user = await getUser()
+        if (!user) {
+          setHistory([])
+          return
+        }
+
+        const supabase = createClient()
+        const { data } = await supabase
+          .from("coin_transactions")
+          .select("id, amount, type, package, status, reference, created_at, qr_url, payment_url")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false })
+
+        setHistory(data || [])
+      } catch {
+        setHistory([])
+      } finally {
+        setHistoryLoading(false)
+      }
+    }
+
+    loadHistory()
+  }, [isOpen, tab])
 
   if (!isOpen) return null
 
@@ -63,6 +127,16 @@ export default function TransactionModal({ isOpen, onClose, initialTab = "vip" }
     }
   }
 
+  const openPendingQr = (item) => {
+    setOrder({
+      transactionId: item.reference,
+      qrUrl: item.qr_url,
+      paymentUrl: item.payment_url,
+      status: "pending",
+    })
+    setErrorMsg("")
+  }
+
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
       <div className="w-full max-w-md rounded-3xl bg-surface border border-line overflow-hidden">
@@ -91,21 +165,20 @@ export default function TransactionModal({ isOpen, onClose, initialTab = "vip" }
                     src={order.qrUrl}
                     alt="QRIS"
                     className="w-full h-full object-contain"
-                    onError={(e) => {
-                      if (order.qrisImage) e.currentTarget.src = order.qrisImage
-                    }}
                   />
                 ) : (
                   <span className="text-[10px] text-gray-500">QR tidak tersedia</span>
                 )}
               </div>
 
-              <div className="w-full rounded-2xl bg-surface-2 border border-line p-3 text-center">
-                <p className="text-[10px] text-muted">Total Bayar</p>
-                <p className="text-lg font-extrabold text-gold">
-                  {formatRupiah(order.totalAmount || order.amount)}
-                </p>
-              </div>
+              {order.totalAmount || order.amount ? (
+                <div className="w-full rounded-2xl bg-surface-2 border border-line p-3 text-center">
+                  <p className="text-[10px] text-muted">Total Bayar</p>
+                  <p className="text-lg font-extrabold text-gold">
+                    {formatRupiah(order.totalAmount || order.amount)}
+                  </p>
+                </div>
+              ) : null}
 
               <p className="text-[10px] text-muted text-center">
                 Status: {order.status || "pending"} · Pembayaran otomatis terkonfirmasi setelah kamu bayar.
@@ -132,7 +205,7 @@ export default function TransactionModal({ isOpen, onClose, initialTab = "vip" }
                 onClick={resetOrder}
                 className="w-full py-2.5 rounded-xl text-xs font-bold text-muted border border-line bg-surface-2"
               >
-                Buat QR Baru
+                Kembali
               </button>
             </div>
           ) : (
@@ -237,8 +310,64 @@ export default function TransactionModal({ isOpen, onClose, initialTab = "vip" }
               )}
 
               {tab === "history" && (
-                <div className="py-10 text-center text-xs text-muted">
-                  Belum ada riwayat transaksi.
+                <div className="space-y-2">
+                  {historyLoading ? (
+                    <p className="text-center text-xs text-muted py-8">
+                      Memuat riwayat...
+                    </p>
+                  ) : history.length === 0 ? (
+                    <div className="py-10 text-center text-xs text-muted">
+                      Belum ada riwayat transaksi.
+                    </div>
+                  ) : (
+                    history.map((item) => {
+                      const label =
+                        PACKAGE_LABELS[item.package] ||
+                        (item.type === "vip" ? "Paket VIP" : "Koin")
+                      const statusLabel =
+                        STATUS_LABELS[item.status] || item.status
+
+                      return (
+                        <button
+                          key={item.id}
+                          onClick={() => {
+                            if (item.status === "pending") openPendingQr(item)
+                          }}
+                          disabled={item.status !== "pending"}
+                          className="w-full text-left flex items-center justify-between p-3 rounded-2xl border border-line bg-surface-2 disabled:opacity-100"
+                        >
+                          <div className="min-w-0">
+                            <p className="text-sm font-bold truncate">{label}</p>
+                            <p className="text-[10px] text-muted truncate">
+                              {item.reference}
+                            </p>
+                            <p className="text-[10px] text-muted">
+                              {formatDate(item.created_at)}
+                            </p>
+                          </div>
+
+                          <div className="text-right shrink-0">
+                            <span
+                              className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+                                item.status === "paid"
+                                  ? "text-emerald-300 border-emerald-500/30 bg-emerald-500/10"
+                                  : item.status === "pending"
+                                  ? "text-gold border-gold/40 bg-gold/10"
+                                  : "text-muted border-line"
+                              }`}
+                            >
+                              {statusLabel}
+                            </span>
+                            {item.status === "pending" && (
+                              <p className="text-[10px] text-gold mt-1">
+                                Ketuk untuk tampilkan QR
+                              </p>
+                            )}
+                          </div>
+                        </button>
+                      )
+                    })
+                  )}
                 </div>
               )}
             </>
