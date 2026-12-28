@@ -44,7 +44,7 @@ export async function POST(request) {
       secret_token: secretToken,
       amount: String(amount),
       description: description || "Pembayaran Dramesia",
-      qris_method: "qris_five",
+      qris_method: "qris_two",
       fee_by: "user",
     })
 
