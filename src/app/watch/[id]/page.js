@@ -7,6 +7,7 @@ import VideoPlayer from "@/components/player/VideoPlayer"
 import EpisodeModal from "@/components/player/EpisodeModal"
 import CommentModal from "@/components/player/CommentModal"
 import UnlockModal from "@/components/player/UnlockModal"
+import RewardedAdModal from "@/components/player/RewardedAdModal"
 import Toast from "@/components/ui/Toast"
 import LoadingPopup from "@/components/ui/LoadingPopup"
 import { apiPost } from "@/lib/api"
@@ -28,6 +29,7 @@ export default function WatchPage({ params }) {
   const [loadingUnlock, setLoadingUnlock] = useState(false)
   const [message, setMessage] = useState("")
   const [pendingLockedEpisode, setPendingLockedEpisode] = useState(null)
+  const [showRewardedAd, setShowRewardedAd] = useState(false)
   const [liked, setLiked] = useState(false)
   const [likeLoading, setLikeLoading] = useState(false)
   const [likeCount, setLikeCount] = useState(0)
@@ -275,6 +277,32 @@ export default function WatchPage({ params }) {
     }
   }
 
+  const handleRewardedComplete = async () => {
+    if (!pendingLockedEpisode) return
+    setShowRewardedAd(false)
+    setLoadingUnlock(true)
+    setMessage("")
+    const targetNumber = pendingLockedEpisode.number
+    try {
+      const res = await apiPost("/api/episode/unlock", {
+        episodeId: pendingLockedEpisode.id,
+        reward: true,
+      })
+      if (res.success) {
+        setUnlockedIds((prev) => [...prev, pendingLockedEpisode.id])
+        setCurrentEpisode(pendingLockedEpisode)
+        setPendingLockedEpisode(null)
+        showToast(`Episode ${targetNumber} berhasil dibuka gratis`)
+      } else {
+        setMessage(res.message || "Gagal membuka episode.")
+      }
+    } catch {
+      setMessage("Gagal membuka episode lewat iklan.")
+    } finally {
+      setLoadingUnlock(false)
+    }
+  }
+
   const handlePlayLastUnlocked = () => {
     if (!pendingLockedEpisode) return
     const targetNumber = Math.max(1, pendingLockedEpisode.number - 1)
@@ -387,8 +415,15 @@ export default function WatchPage({ params }) {
           router.push("/profil")
         }}
         onBuyCoin={handleUnlockWithCoin}
+        onWatchAd={() => setShowRewardedAd(true)}
         onPlayLast={handlePlayLastUnlocked}
         loading={loadingUnlock}
+      />
+
+      <RewardedAdModal
+        isOpen={showRewardedAd}
+        onClose={() => setShowRewardedAd(false)}
+        onReward={handleRewardedComplete}
       />
     </div>
   )
