@@ -78,6 +78,8 @@ export async function POST(request) {
         type: type === "vip" ? "vip" : "topup",
         package: packageId || null,
         reference: String(qr.transaction_id),
+        qr_url: qr.qr_url || null,
+        payment_url: qr.payment_url || null,
         status: "pending",
       })
 
