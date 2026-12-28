@@ -14,7 +14,7 @@ export async function POST(request) {
     }
 
     const body = await request.json()
-    const { episodeId } = body
+    const { episodeId, reward = false } = body
 
     if (!episodeId) {
       return NextResponse.json(
@@ -23,7 +23,7 @@ export async function POST(request) {
       )
     }
 
-    // Cek apakah sudah pernah dibuka
+    // Cek apakah episode sudah pernah dibuka
     const { data: existing } = await supabase
       .from("unlocked_episodes")
       .select("id")
@@ -32,36 +32,47 @@ export async function POST(request) {
       .maybeSingle()
 
     if (existing) {
-      return NextResponse.json({ success: true, message: "Episode sudah terbuka." })
+      return NextResponse.json({
+        success: true,
+        message: "Episode sudah terbuka.",
+      })
     }
 
-    // Ambil saldo koin user
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("coin_balance")
-      .eq("id", userData.user.id)
-      .single()
+    // Kalau bukan reward, potong 1 koin
+    if (!reward) {
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("coin_balance")
+        .eq("id", userData.user.id)
+        .single()
 
-    if (!profile || profile.coin_balance < 1) {
-      return NextResponse.json(
-        { success: false, message: "Koin tidak cukup." },
-        { status: 400 }
-      )
+      if (!profile || profile.coin_balance < 1) {
+        return NextResponse.json(
+          { success: false, message: "Koin tidak cukup." },
+          { status: 400 }
+        )
+      }
+
+      await supabase
+        .from("profiles")
+        .update({ coin_balance: profile.coin_balance - 1 })
+        .eq("id", userData.user.id)
+
+      await supabase.from("coin_transactions").insert({
+        user_id: userData.user.id,
+        amount: -1,
+        type: "spend",
+        status: "paid",
+      })
+    } else {
+      // Mode reward (iklan): catat transaksi gratis (amount 0)
+      await supabase.from("coin_transactions").insert({
+        user_id: userData.user.id,
+        amount: 0,
+        type: "bonus",
+        status: "paid",
+      })
     }
-
-    // Potong 1 koin
-    await supabase
-      .from("profiles")
-      .update({ coin_balance: profile.coin_balance - 1 })
-      .eq("id", userData.user.id)
-
-    // Catat transaksi
-    await supabase.from("coin_transactions").insert({
-      user_id: userData.user.id,
-      amount: -1,
-      type: "spend",
-      status: "paid",
-    })
 
     // Tandai episode terbuka
     await supabase.from("unlocked_episodes").insert({
@@ -69,7 +80,12 @@ export async function POST(request) {
       episode_id: episodeId,
     })
 
-    return NextResponse.json({ success: true, message: "Episode berhasil dibuka." })
+    return NextResponse.json({
+      success: true,
+      message: reward
+        ? "Episode berhasil dibuka gratis."
+        : "Episode berhasil dibuka.",
+    })
   } catch (error) {
     return NextResponse.json(
       { success: false, message: "Terjadi kesalahan server." },
