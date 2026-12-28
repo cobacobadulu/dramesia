@@ -1,6 +1,6 @@
 "use client"
 
-import { Lock, Crown, Coins, Play } from "lucide-react"
+import { Lock, Crown, Coins, Play, Gift } from "lucide-react"
 
 export default function UnlockModal({
   isOpen,
@@ -10,6 +10,7 @@ export default function UnlockModal({
   onClose,
   onUpgradeVip,
   onBuyCoin,
+  onWatchAd,
   onPlayLast,
   loading = false,
 }) {
@@ -53,9 +54,16 @@ export default function UnlockModal({
             className="w-full py-3 rounded-xl text-sm font-bold text-gold border border-gold/40 bg-gold/10 flex items-center justify-center gap-2 disabled:opacity-60"
           >
             <Coins size={16} />
-            {loading
-              ? "Memproses..."
-              : `Buka Episode Ini · 1 Koin`}
+            {loading ? "Memproses..." : "Buka Episode Ini · 1 Koin"}
+          </button>
+
+          <button
+            onClick={onWatchAd}
+            disabled={loading}
+            className="w-full py-3 rounded-xl text-sm font-bold text-emerald-300 border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-center gap-2 disabled:opacity-60"
+          >
+            <Gift size={16} />
+            Nonton Iklan · Buka Gratis
           </button>
 
           <button
