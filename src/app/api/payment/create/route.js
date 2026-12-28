@@ -72,7 +72,8 @@ export async function POST(request) {
     await supabase.from("coin_transactions").insert({
       user_id: userData.user.id,
       amount: type === "vip" ? 0 : Number(coins || 0),
-      type: type === "vip" ? "topup" : "topup",
+      type: type === "vip" ? "vip" : "topup",
+      package: packageId || null,
       reference: String(qr.transaction_id),
       status: "pending",
     })
