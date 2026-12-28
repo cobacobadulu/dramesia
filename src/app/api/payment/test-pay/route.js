@@ -12,20 +12,8 @@ export async function POST(request) {
       )
     }
 
-    const accountId = process.env.BUATQRIS_ACCOUNT_ID
-    const secretToken = process.env.BUATQRIS_SECRET_TOKEN
-
-    if (!accountId || !secretToken) {
-      return NextResponse.json(
-        { success: false, message: "Payment gateway belum dikonfigurasi." },
-        { status: 500 }
-      )
-    }
-
     const params = new URLSearchParams({
       action: "test_pay",
-      account_id: accountId,
-      secret_token: secretToken,
       id: String(transactionId),
     })
 
