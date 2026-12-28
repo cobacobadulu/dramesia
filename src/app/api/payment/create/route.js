@@ -14,56 +14,80 @@ export async function POST(request) {
     }
 
     const body = await request.json()
-    const { type, packageId, amount, reference } = body
+    const { type, packageId, amount, coins } = body
 
-    if (!type || !amount || !reference) {
+    if (!type || !amount) {
       return NextResponse.json(
         { success: false, message: "Data pembayaran tidak lengkap." },
         { status: 400 }
       )
     }
 
-    const paykitakey = process.env.PAYKITA_API_KEY
-    if (!paykitakey) {
+    const accountId = process.env.BUATQRIS_ACCOUNT_ID
+    const secretToken = process.env.BUATQRIS_SECRET_TOKEN
+
+    if (!accountId || !secretToken) {
       return NextResponse.json(
         { success: false, message: "Payment gateway belum dikonfigurasi." },
         { status: 500 }
       )
     }
 
-    const res = await fetch("https://pay.digikita.id/api/orders", {
+    const description =
+      type === "vip"
+        ? `Upgrade VIP ${packageId || ""}`.trim()
+        : `Beli ${coins || ""} Koin`.trim()
+
+    const params = new URLSearchParams({
+      action: "api_create_qris",
+      account_id: accountId,
+      secret_token: secretToken,
+      amount: String(amount),
+      description: description || "Pembayaran Dramesia",
+      qris_method: "qris_five",
+      fee_by: "user",
+    })
+
+    const res = await fetch("https://api.buatqris.site", {
       method: "POST",
-      headers: {
-        "x-api-key": paykitakey,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        base_amount: amount,
-        reference,
-      }),
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: params,
     })
 
     const orderData = await res.json()
 
-    if (!res.ok) {
+    if (!res.ok || !orderData?.success || !orderData?.data) {
       return NextResponse.json(
-        { success: false, message: orderData.message || "Gagal membuat order." },
+        {
+          success: false,
+          message: orderData?.message || "Gagal membuat order QRIS.",
+        },
         { status: 500 }
       )
     }
 
-    // Simpan transaksi pending ke database
+    const qr = orderData.data
+
+    // Simpan transaksi pending
     await supabase.from("coin_transactions").insert({
       user_id: userData.user.id,
-      amount: type === "vip" ? 0 : amount / 20,
+      amount: type === "vip" ? 0 : Number(coins || 0),
       type: type === "vip" ? "topup" : "topup",
-      reference: reference,
+      reference: String(qr.transaction_id),
       status: "pending",
     })
 
     return NextResponse.json({
       success: true,
-      order: orderData,
+      order: {
+        transactionId: qr.transaction_id,
+        qrUrl: qr.qr_url,
+        qrisImage: qr.qris_image,
+        paymentUrl: qr.payment_url,
+        amount: qr.amount,
+        totalAmount: qr.total_amount,
+        status: qr.status,
+      },
     })
   } catch (error) {
     return NextResponse.json(
