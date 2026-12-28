@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { createClient } from "@/lib/supabase/server"
+import { createAdminClient } from "@/lib/supabase/admin"
 
 export async function POST(request) {
   try {
@@ -68,15 +69,28 @@ export async function POST(request) {
 
     const qr = orderData.data
 
-    // Simpan transaksi pending
-    await supabase.from("coin_transactions").insert({
-      user_id: userData.user.id,
-      amount: type === "vip" ? 0 : Number(coins || 0),
-      type: type === "vip" ? "vip" : "topup",
-      package: packageId || null,
-      reference: String(qr.transaction_id),
-      status: "pending",
-    })
+    // Simpan transaksi pending (pakai admin agar tidak terkena RLS)
+    const admin = createAdminClient()
+    const { error: insertError } = await admin
+      .from("coin_transactions")
+      .insert({
+        user_id: userData.user.id,
+        amount: type === "vip" ? 0 : Number(coins || 0),
+        type: type === "vip" ? "vip" : "topup",
+        package: packageId || null,
+        reference: String(qr.transaction_id),
+        status: "pending",
+      })
+
+    if (insertError) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Gagal menyimpan transaksi: ${insertError.message}`,
+        },
+        { status: 500 }
+      )
+    }
 
     return NextResponse.json({
       success: true,
