@@ -47,7 +47,6 @@ export async function POST(request) {
       description: description || "Pembayaran Dramesia",
       qris_method: "qris_two",
       fee_by: "user",
-      test: "1",
     })
 
     const res = await fetch("https://api.buatqris.site", {
@@ -70,7 +69,6 @@ export async function POST(request) {
 
     const qr = orderData.data
 
-    // Simpan transaksi pending (pakai admin agar tidak terkena RLS)
     const admin = createAdminClient()
     const { error: insertError } = await admin
       .from("coin_transactions")
