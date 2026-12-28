@@ -23,6 +23,7 @@ export default function TransactionModal({ isOpen, onClose, initialTab = "vip" }
   const [loadingPkg, setLoadingPkg] = useState(null)
   const [order, setOrder] = useState(null)
   const [errorMsg, setErrorMsg] = useState("")
+  const [sandboxLoading, setSandboxLoading] = useState(false)
 
   if (!isOpen) return null
 
@@ -60,6 +61,29 @@ export default function TransactionModal({ isOpen, onClose, initialTab = "vip" }
       setErrorMsg("Gagal menghubungi server.")
     } finally {
       setLoadingPkg(null)
+    }
+  }
+
+  const handleSandboxPay = async () => {
+    if (!order?.transactionId) return
+    setSandboxLoading(true)
+    setErrorMsg("")
+    try {
+      const r = await fetch("/api/payment/test-pay", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ transactionId: order.transactionId }),
+      })
+      const d = await r.json()
+      if (d.success) {
+        setErrorMsg("Sandbox: pembayaran ditandai lunas. Cek Profil.")
+      } else {
+        setErrorMsg(d.message || "Gagal tandai lunas.")
+      }
+    } catch {
+      setErrorMsg("Gagal menghubungi server.")
+    } finally {
+      setSandboxLoading(false)
     }
   }
 
@@ -111,6 +135,12 @@ export default function TransactionModal({ isOpen, onClose, initialTab = "vip" }
                 Status: {order.status || "pending"} · Pembayaran otomatis terkonfirmasi setelah kamu bayar.
               </p>
 
+              {errorMsg && (
+                <div className="w-full rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-[11px] text-emerald-300 text-center">
+                  {errorMsg}
+                </div>
+              )}
+
               {order.paymentUrl && (
                 <a
                   href={order.paymentUrl}
@@ -127,6 +157,15 @@ export default function TransactionModal({ isOpen, onClose, initialTab = "vip" }
                 className="w-full py-2.5 rounded-xl text-xs font-bold text-muted border border-line bg-surface-2"
               >
                 Buat QR Baru
+              </button>
+
+              {/* TOMBOL SEMENTARA (SANDBOX) — hapus sebelum go-live */}
+              <button
+                onClick={handleSandboxPay}
+                disabled={sandboxLoading}
+                className="w-full py-2.5 rounded-xl text-xs font-bold text-emerald-300 border border-emerald-500/30 bg-emerald-500/10 disabled:opacity-60"
+              >
+                {sandboxLoading ? "Memproses..." : "Tandai Lunas (Sandbox)"}
               </button>
             </div>
           ) : (
