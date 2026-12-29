@@ -55,9 +55,11 @@ export async function GET(request) {
       .select("id", { count: "exact", head: true })
       .eq("drama_id", dramaId)
 
-    // ===== Status unlocked per episode untuk user login =====
+    // ===== Status unlocked + status VIP untuk user login =====
     let unlockedEpisodeIds = []
+    let userVip = false
     const { data: userData } = await supabase.auth.getUser()
+
     if (userData?.user) {
       const { data: unlocked } = await supabase
         .from("unlocked_episodes")
@@ -67,10 +69,23 @@ export async function GET(request) {
       if (unlocked) {
         unlockedEpisodeIds = unlocked.map((u) => u.episode_id)
       }
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("is_vip, vip_expires_at")
+        .eq("id", userData.user.id)
+        .single()
+
+      if (profile?.is_vip) {
+        userVip =
+          !profile.vip_expires_at ||
+          new Date(profile.vip_expires_at) > new Date()
+      }
     }
 
     return NextResponse.json({
       success: true,
+      userVip,
       drama: {
         id: drama.id,
         title: drama.title,
