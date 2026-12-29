@@ -57,7 +57,6 @@ export default function TransactionModal({ isOpen, onClose, initialTab = "vip" }
   const [errorMsg, setErrorMsg] = useState("")
   const [history, setHistory] = useState([])
   const [historyLoading, setHistoryLoading] = useState(false)
-  const [testLoading, setTestLoading] = useState(false)
 
   useEffect(() => {
     if (!isOpen || tab !== "history") return
@@ -138,29 +137,6 @@ export default function TransactionModal({ isOpen, onClose, initialTab = "vip" }
     setErrorMsg("")
   }
 
-  const handleTestWebhook = async () => {
-    if (!order?.transactionId) return
-    setTestLoading(true)
-    setErrorMsg("")
-    try {
-      const r = await fetch("/api/webhook/test", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ transactionId: order.transactionId }),
-      })
-      const d = await r.json()
-      if (d.success) {
-        setErrorMsg(`Tes webhook OK: ${d.webhookStatus} — ${d.webhookResponse}`)
-      } else {
-        setErrorMsg(d.message || "Gagal tes webhook.")
-      }
-    } catch {
-      setErrorMsg("Gagal menghubungi server.")
-    } finally {
-      setTestLoading(false)
-    }
-  }
-
   return (
     <div className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-4">
       <div className="w-full max-w-md rounded-3xl bg-surface border border-line overflow-hidden">
@@ -230,15 +206,6 @@ export default function TransactionModal({ isOpen, onClose, initialTab = "vip" }
                 className="w-full py-2.5 rounded-xl text-xs font-bold text-muted border border-line bg-surface-2"
               >
                 Kembali
-              </button>
-
-              {/* TOMBOL SEMENTARA TES WEBHOOK — hapus sebelum go-live */}
-              <button
-                onClick={handleTestWebhook}
-                disabled={testLoading}
-                className="w-full py-2.5 rounded-xl text-xs font-bold text-emerald-300 border border-emerald-500/30 bg-emerald-500/10 disabled:opacity-60"
-              >
-                {testLoading ? "Memproses..." : "Tes Webhook (Simulasi)"}
               </button>
             </div>
           ) : (
