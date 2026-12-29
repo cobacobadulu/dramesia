@@ -16,6 +16,7 @@ export default function ProfilPage() {
   const [user, setUser] = useState(null)
   const [loadingUser, setLoadingUser] = useState(true)
   const [coinBalance, setCoinBalance] = useState(0)
+  const [isVip, setIsVip] = useState(false)
   const [watchedCount, setWatchedCount] = useState(0)
   const [likedCount, setLikedCount] = useState(0)
   const [commentCount, setCommentCount] = useState(0)
@@ -31,12 +32,16 @@ export default function ProfilPage() {
         const supabase = createClient()
         const { data } = await supabase
           .from("profiles")
-          .select("coin_balance, is_vip")
+          .select("coin_balance, is_vip, vip_expires_at")
           .eq("id", u.id)
           .single()
 
         if (data) {
           setCoinBalance(data.coin_balance ?? 0)
+          const activeVip =
+            !!data.is_vip &&
+            (!data.vip_expires_at || new Date(data.vip_expires_at) > new Date())
+          setIsVip(activeVip)
         }
 
         const { count: watched } = await supabase
@@ -66,6 +71,7 @@ export default function ProfilPage() {
         }
         setLikedCount(0)
         setCommentCount(0)
+        setIsVip(false)
       }
 
       setLoadingUser(false)
@@ -119,7 +125,7 @@ export default function ProfilPage() {
         )}
       </div>
 
-      <VipCard isVip={false} isLoggedIn={!!user} onUpgrade={openVip} />
+      <VipCard isVip={isVip} isLoggedIn={!!user} onUpgrade={openVip} />
       <CoinCard balance={coinBalance} onBuy={openCoin} />
 
       <div className="rounded-2xl p-4 bg-surface border border-line">
