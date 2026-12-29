@@ -35,6 +35,7 @@ export default function WatchPage({ params }) {
   const [likeCount, setLikeCount] = useState(0)
   const [commentCount, setCommentCount] = useState(0)
   const [shareToast, setShareToast] = useState("")
+  const [userVip, setUserVip] = useState(false)
   const shareToastTimer = useRef(null)
 
   useEffect(() => {
@@ -47,6 +48,7 @@ export default function WatchPage({ params }) {
           setEpisodes(data.data || [])
           setLikeCount(data.drama?.likes || 0)
           setCommentCount(data.drama?.comments || 0)
+          setUserVip(!!data.userVip)
 
           const list = data.data || []
           if (list.length > 0) {
@@ -177,7 +179,8 @@ export default function WatchPage({ params }) {
     recordHistory()
   }, [drama?.id, currentEpisode?.number])
 
-  const isUnlocked = (ep) => ep.isFree || ep.unlocked || unlockedIds.includes(ep.id)
+  const isUnlocked = (ep) =>
+    userVip || ep.isFree || ep.unlocked || unlockedIds.includes(ep.id)
 
   const showToast = (text) => {
     setShareToast(text)
